@@ -2017,8 +2017,19 @@ async function syncRun(mode){
         if(mode!=='auto')toast('☁️ На Диске пока пусто — зальём текущие данные');
       }else if(r.ok){
         var j=await r.json();
-        var r2;
-        try{r2=await fetch(j.href);}catch(e){throw new Error('скачивание с '+((j.href||'').split('/')[2]||'сервера Диска')+': '+((e&&e.message)||e));}
+        var href=j.href||'';
+        if(SYNC.dlAlt&&href.indexOf('downloader.disk.yandex.ru')>-1)href=href.replace('downloader.disk.yandex.ru','downloader.disk.yandex.net');
+        var r2,dlErr='';
+        try{r2=await fetch(href);}
+        catch(e1){
+          dlErr=(e1&&e1.message)||String(e1);
+          var md=href.match(/downloader\.disk\.yandex\.(ru|net)/);
+          if(md){
+            var alt=href.replace('downloader.disk.yandex.'+md[1],'downloader.disk.yandex.'+(md[1]==='ru'?'net':'ru'));
+            try{r2=await fetch(alt);if(r2&&r2.ok)SYNC.dlAlt=1;}
+            catch(e2){throw new Error('скачивание: '+md[0]+' и зеркало оба недоступны ('+dlErr+') — смени сеть (Wi-Fi↔LTE) или DNS на 1.1.1.1');}
+          }else throw new Error('скачивание с '+(href.split('/')[2]||'сервера Диска')+': '+dlErr);
+        }
         if(!r2.ok)throw new Error('файл: HTTP '+r2.status);
         var remote=JSON.parse(await r2.text());
         if(remote&&remote.player){
@@ -2072,18 +2083,21 @@ async function netTest(){
   if(!st)return;
   st.textContent='📡 проверяю…';
   var c=syncCfg();
-  var g=0,y=0,a=0,astat=0,aerr='',d=0,u=0;
+  var g=0,y=0,a=0,astat=0,aerr='',dRu=0,dNet=0,u=0;
   try{var rf=await fetch('https://api.github.com/zen',{cache:'no-store'});if(rf.ok)g=1;}catch(e){}
   try{await fetch('https://ya.ru/favicon.ico',{mode:'no-cors',cache:'no-store'});y=1;}catch(e){}
   try{
     var ra=await fetch('https://cloud-api.yandex.net/v1/disk',{headers:{Authorization:'OAuth '+(c.token||'')}});
     astat=ra.status;if(ra.ok)a=1;else a=2;
   }catch(e){a=0;aerr=(e&&e.message)||'';}
-  try{await fetch('https://downloader.disk.yandex.net/',{mode:'no-cors',cache:'no-store'});d=1;}catch(e){}
+  try{await fetch('https://downloader.disk.yandex.ru/',{mode:'no-cors',cache:'no-store'});dRu=1;}catch(e){}
+  try{await fetch('https://downloader.disk.yandex.net/',{mode:'no-cors',cache:'no-store'});dNet=1;}catch(e){}
   try{await fetch('https://uploader.disk.yandex.net/',{mode:'no-cors',cache:'no-store'});u=1;}catch(e){}
-  if(a===1&&d&&u)st.textContent='📡 Сеть OK · Токен OK · Диск полностью доступен — жми 🔄';
-  else if(a===1&&!d)st.textContent='📡 API жив, но сервер СКАЧИВАНИЯ Диска (downloader) не отвечает из твоей сети — попробуй сотовые данные вместо Wi-Fi или другую сеть; на роутере проверь IPv6';
-  else if(a===1&&!u)st.textContent='📡 API жив, но сервер ЗАЛИВКИ Диска (uploader) не отвечает из твоей сети — синк будет падать. Попробуй сотовые данные вместо Wi-Fi (игра откроется из кэша), включи IPv6 на роутере или используй другую Wi-Fi сеть';
+  if(a===1&&dRu&&dNet&&u)st.textContent='📡 Сеть OK · Токен OK · Диск полностью доступен — жми 🔄';
+  else if(a===1&&!dRu&&dNet)st.textContent='📡 API жив · сервер скачивания downloader…ru недоступен из твоей сети, зеркало .net живо — синк теперь качает через зеркало автоматически (это лечит твою проблему). При желании почини сеть: смени DNS Wi-Fi на 1.1.1.1';
+  else if(a===1&&dRu&&!dNet)st.textContent='📡 API жив · зеркало .net недоступно, основной .ru жив — синк пойдёт через основной';
+  else if(a===1&&!dRu&&!dNet)st.textContent='📡 API жив, но оба сервера СКАЧИВАНИЯ Диска недоступны из твоей сети — смени DNS Wi-Fi на 1.1.1.1 (Настройки → Wi-Fi → ⓘ → Настройка DNS → Вручную) или попробуй другую сеть';
+  else if(a===1&&!u)st.textContent='📡 API жив, но сервер ЗАЛИВКИ Диска (uploader) не отвечает из твоей сети — синк будет падать. Попробуй сотовые данные вместо Wi-Fi, включи IPv6 на роутере или используй другую Wi-Fi сеть';
   else if(a===2&&astat===401)st.textContent='📡 Сеть OK · Токен неверный или истёк — получи новый (ссылка в SYNC-IPHONE.md)';
   else if(a===2)st.textContent='📡 Сеть OK · API Диска ответил HTTP '+astat+' — жми 🔄 ещё раз';
   else if(y===1&&g===1)st.textContent='📡 Яндекс открывается, но API не отвечает ('+aerr+') — жми ⟳ Перезапуск (или смахни игру из фона) и попробуй снова; помогает переключение Wi-Fi↔сотовые данные';

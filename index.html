@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Жизнь: Игра — цели, квесты, финансы</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LifeRPG">
+<meta name="theme-color" content="#0b0e15">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+:root{
+  --bg:#0b0e15; --panel:#121826; --panel2:#0e1320; --line:#243049;
+  --text:#e9eef8; --muted:#93a0b8; --gold:#ffc93c; --green:#4ade80; --red:#f87171;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; color:var(--text); font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif; line-height:1.45;
+  background:#0b0e15;
+  background-image:radial-gradient(900px 500px at 85% -10%, rgba(124,58,237,.18), transparent 60%),radial-gradient(700px 400px at -10% 10%, rgba(59,130,246,.12), transparent 60%);
+  background-attachment:fixed;
+}
+header{max-width:1000px;margin:0 auto;padding:22px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:800;letter-spacing:.5px}
+.brand .sub{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.player-card{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 18px}
+.avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#7c3aed33,#3b82f633);border:1px solid #7c3aed66}
+.pname{font-weight:700;font-size:16px;cursor:pointer}
+.pname:hover{color:var(--gold)}
+.prank{font-size:12px;color:var(--muted);margin:1px 0 6px}
+.xpbar{width:230px;height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.xpfill{height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);box-shadow:0 0 12px rgba(253,224,71,.5);transition:width .4s;border-radius:999px}
+.pxp{font-size:11px;color:var(--muted);margin-top:4px}
+.storage-note{max-width:1000px;margin:0 auto;padding:8px 16px;color:#fbbf24;font-size:13px}
+nav.tabs{max-width:1000px;margin:14px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{padding:9px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;cursor:pointer;font-size:14px}
+.tabs button:hover{color:var(--text);border-color:#3b82f6}
+.tabs button.active{background:linear-gradient(135deg,#7c3aed,#3b82f6);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(124,58,237,.35)}
+main{max-width:1000px;margin:16px auto 90px;padding:0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.card.concept{font-size:13.5px;color:#c6d2e8;background:linear-gradient(135deg,#151d33,#121826)}
+h2{margin:0 0 12px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.row:last-child{margin-bottom:0}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;font-family:inherit}
+input:focus,textarea:focus{border-color:#7c3aed}
+::placeholder{color:#5b6a85}
+.btn{background:#243149;border:1px solid #33507c;color:#dbe6ff;padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{filter:brightness(1.2)}
+.btn.primary{background:linear-gradient(135deg,#7c3aed,#3b82f6);color:#fff;border:none}
+.btn.gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#221603;border:none}
+.btn.danger{background:#3b1520;border-color:#7f1d1d;color:#fca5a5}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 12px;font-size:13px}
+.mini{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 7px;border-radius:6px}
+.mini:hover{color:var(--red);background:#f8717122}
+.mini.armed{color:#fff;background:var(--red)}
+.chips{gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:0}
+.chip span{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;user-select:none}
+.chip span:hover{border-color:#3b82f6;color:var(--text)}
+.chip input:checked+span{background:#1d2a4a;border-color:#5b8cff;color:#eaf1ff}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.filters button.active{border-color:var(--gold);color:var(--gold);background:rgba(255,201,60,.08)}
+.goal{border:1px solid var(--line);border-left:4px solid var(--c,#60a5fa);border-radius:14px;background:var(--panel);padding:14px 16px;margin-bottom:12px}
+.goal.done{opacity:.78;border-left-color:var(--green)}
+.g-head{display:flex;align-items:center;gap:10px}
+.g-icon{font-size:20px}
+.g-title{font-weight:700;font-size:16px;flex:1;min-width:0;overflow-wrap:anywhere}
+.g-title.tdone{text-decoration:line-through;color:var(--muted)}
+.badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+.done-badge{border-color:var(--green);color:var(--green)}
+.meta{font-size:12px;color:var(--muted);margin:8px 0}
+.prog{height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;border-radius:999px;transition:width .4s}
+.steps{list-style:none;margin:10px 0 0;padding:0}
+.steps li{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed #1e2842;font-size:14px}
+.steps li:last-child{border-bottom:none}
+.steps input[type=checkbox]{accent-color:#22c55e;width:16px;height:16px;flex:none}
+.step.done .s-text{text-decoration:line-through;color:var(--muted)}
+.s-text{min-width:0;overflow-wrap:anywhere}
+.s-xp{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.step.done .s-xp{color:var(--green)}
+.step-add input{flex:1;background:transparent;border-style:dashed;font-size:13px}
+.g-actions{margin-top:10px}
+.month-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.month-label{font-size:17px;font-weight:700;min-width:150px;text-align:center}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sum{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sum .lbl{font-size:12px;color:var(--muted)}
+.sum .val{font-size:20px;font-weight:800;margin-top:4px}
+.val.income,.val.balance-pos{color:var(--green)}
+.val.expense,.val.balance-neg{color:var(--red)}
+.entry{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1b2336;font-size:14px}
+.entry:last-child{border-bottom:none}
+.e-ic{font-size:16px}
+.e-main{flex:1;min-width:0}
+.e-note{color:var(--muted);font-size:12px}
+.e-date{color:var(--muted);font-size:11px;margin-top:1px}
+.e-amt{font-weight:700;white-space:nowrap}
+.e-amt.income{color:var(--green)}
+.e-amt.expense{color:var(--red)}
+.cat-title{margin:14px 0 10px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.cat-title:first-child{margin-top:2px}
+.catrow{margin-bottom:10px}
+.cat-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.cat-track{height:9px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.cat-fill{height:100%;border-radius:999px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat .lbl{font-size:12px;color:var(--muted)}
+.stat .val{font-size:24px;font-weight:800;margin-top:4px;color:var(--gold)}
+.stat .val.small{font-size:16px;color:#c6d2e8}
+.chart{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:10px}
+.cbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.cbar .bar{width:70%;max-width:46px;background:linear-gradient(180deg,#a78bfa,#3b82f6);border-radius:8px 8px 3px 3px;min-height:3px}
+.cbar.today .bar{background:linear-gradient(180deg,#fde047,#f59e0b)}
+.cbar .cl{font-size:10px;color:var(--muted)}
+.gp-row{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px}
+.gp-title{width:42%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-track{flex:1;height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.gp-pct{width:46px;text-align:right;color:var(--muted);font-size:12px}
+textarea{width:100%;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.4}
+.hint{font-size:12px;color:var(--muted);margin-top:10px}
+.empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;font-size:14px}
+.hidden{display:none!important}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;transition:.3s;background:#1d2740;border:1px solid #3b82f6;color:#eaf1ff;padding:12px 20px;border-radius:12px;font-size:14px;z-index:60;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ── сетка привычек ── */
+.grid-scroll{overflow-x:auto;padding-bottom:6px}
+table.hgrid{border-collapse:separate;border-spacing:2px;width:max-content}
+.hgrid th,.hgrid td{padding:0;text-align:center;vertical-align:middle}
+.hgrid .corner{position:sticky;left:0;z-index:5;background:var(--panel);min-width:170px;text-align:left;padding:4px 8px;font-size:12px;color:var(--muted)}
+.hgrid .pctcol{position:sticky;right:0;z-index:5;background:var(--panel);min-width:52px;font-size:12px;font-weight:700}
+.hday{min-width:32px;font-size:11px;line-height:1.15;padding:3px 1px}
+.hday .dn{font-size:12px;font-weight:800}
+.hday .dw{font-size:9px;color:var(--muted)}
+.hday.future{opacity:.3}
+.hday.todayh{outline:2px solid #7c3aed;outline-offset:-1px;border-radius:8px}
+.hcell{min-width:32px;padding:1px}
+.hcell input{width:22px;height:22px;accent-color:#22c55e;cursor:pointer;display:block;margin:0 auto}
+.hcell.future input{opacity:.25;pointer-events:none}
+.hcell.todayc{background:#7c3aed2e;border-radius:8px}
+.hname{position:sticky;left:0;z-index:4;background:var(--panel);text-align:left;padding:6px 8px;font-size:13px;min-width:170px;max-width:200px;overflow-wrap:anywhere}
+.hpct{color:#e2e8f5}
+.sumrow td{font-size:11px;padding:3px 1px}
+.daytag{display:inline-block;min-width:26px;padding:2px 1px;border-radius:6px;font-weight:800}
+.tg-green{background:#14532d;color:#86efac}
+.tg-orange{background:#7c2d12;color:#fdba74}
+.tg-red{background:#7f1d1d;color:#fca5a5}
+.tg-gray{background:#1e293b;color:#94a3b8}
+.dsum{font-size:10px;font-weight:700}
+.ds-green{color:#86efac}.ds-orange{color:#fdba74}.ds-red{color:#fca5a5}.ds-gray{color:#64748b}
+.hstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.donut-wrap{display:flex;gap:14px;align-items:center}
+.donut-num{font-size:24px;font-weight:800;color:var(--gold)}
+.wk-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.wk-lbl{width:100px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-track{flex:1;height:10px;background:var(--panel2);border-radius:999px;border:1px solid var(--line);overflow:hidden}
+.wk-fill{height:100%;background:linear-gradient(90deg,#22c55e,#86efac);border-radius:999px}
+.wk-pct{width:70px;text-align:right;color:var(--muted);white-space:nowrap}
+.hb-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.hb-name{width:46%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-track{flex:1;height:10px;background:var(--panel2);border-radius:999px;border:1px solid var(--line);overflow:hidden}
+.hb-pct{width:42px;text-align:right;color:var(--muted)}
+/* ── бюджет vs факт ── */
+.sugg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sugg button{padding:7px 12px;border-radius:999px;border:1px dashed #33507c;background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
+.sugg button:hover{color:var(--text);border-color:#7c3aed}
+.bud-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #1e2842;font-size:14px;flex-wrap:wrap}
+.bud-row:last-child{border-bottom:none}
+.bud-cat{flex:1;min-width:110px;font-weight:600}
+.bud-input{width:100px;padding:6px 8px;font-size:13px}
+.bud-track{width:120px;height:9px;background:var(--panel2);border-radius:999px;border:1px solid var(--line);overflow:hidden;flex:none}
+.bud-fill{height:100%;border-radius:999px}
+.bud-left{width:110px;text-align:right;font-size:12px;color:var(--muted)}
+.bud-amt{min-width:80px;text-align:right;font-weight:700}
+.pie-flex{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.legend{font-size:12px;color:var(--muted)}
+.legend div{margin:3px 0}
+.legend b{color:var(--text)}
+/* ── спутник, тосты-события, квесты дня, достижения ── */
+.pet{font-size:26px;line-height:1;cursor:default;transition:.4s}
+.pet.sleep{opacity:.45;filter:grayscale(.7)}
+#toast.rare{border-color:#c084fc;box-shadow:0 0 20px rgba(192,132,252,.35)}
+#toast.legendary{border-color:var(--gold);box-shadow:0 0 26px rgba(255,201,60,.5);font-weight:700}
+.atrisk{color:#f87171;font-weight:800}
+.q-row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px}
+.q-ic{font-size:15px}
+.q-txt{flex:1;min-width:0}
+.q-track{flex:0 0 110px;height:8px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.q-fill{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#3b82f6);border-radius:999px}
+.q-cnt{width:40px;text-align:right;color:var(--muted);font-size:12px}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.ach{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;background:var(--panel2)}
+.ach .ic{font-size:24px}
+.ach .nm{font-size:12px;font-weight:700;margin-top:4px}
+.ach .dt{font-size:10px;color:var(--muted);margin-top:2px}
+.ach.lock{opacity:.5}
+.card details{font-size:14px}
+.card summary{cursor:pointer;font-weight:700;list-style:none}
+.card summary::before{content:'▸ '}
+.card details[open] summary::before{content:'▾ '}
+/* ── карточки времени суток ── */
+.tod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+.tod{border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--panel2);transition:.15s}
+.tod:hover{border-color:#3b82f6}
+.tod.sel{border-color:var(--gold);background:#241a06;box-shadow:0 0 0 1px var(--gold)}
+.tod .t1{font-size:16px;font-weight:800}
+.tod .t2{font-size:11px;color:var(--muted);margin:2px 0 9px}
+.tod .sugg{margin-bottom:0}
+.tod .sugg button{font-size:12px;padding:6px 10px}
+.tod .have{font-size:11px;color:var(--muted);margin-top:9px;border-top:1px dashed #243049;padding-top:7px}
+.tbadge{background:#1d2a4a;border:1px solid #33507c;color:#cfe0ff;border-radius:7px;font-size:11px;padding:2px 7px;cursor:pointer;vertical-align:middle}
+.tbadge:hover{border-color:var(--gold);color:var(--gold)}
+/* ── недельная сетка с группами ── */
+.weeknav{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+table.wtable{border-collapse:separate;border-spacing:3px;width:100%}
+.wtable th{text-align:center;font-size:11px;color:var(--muted);padding:4px 2px;line-height:1.2}
+.wtable th.tdc{color:var(--gold)}
+.wtable .wnm{text-align:left;min-width:160px;position:sticky;left:0;background:var(--panel);z-index:2;font-size:12px;color:var(--muted)}
+.wtable .wgrp td{padding:10px 6px 2px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.wtable .hname{text-align:left;min-width:170px;max-width:200px;font-size:13px;position:sticky;left:0;background:var(--panel);z-index:2;padding-left:6px;overflow-wrap:anywhere}
+.wtable .cell-lg{min-width:46px;height:44px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:17px;text-align:center;vertical-align:middle;padding:0}
+.wtable .cell-lg.on{background:#14532d;border-color:#166534}
+.wtable .cell-lg.lk{cursor:default}
+.wtable .cell-lg.fut{opacity:.3;cursor:default}
+.wtable .cell-lg.sumc{font-size:10px;line-height:1.15;cursor:default}
+.wtable .cell-lg.sumc.ok{background:#14532d;color:#86efac;border-color:#166534}
+.wtable .cell-lg.sumc.mid{background:#7c2d12;color:#fdba74;border-color:#9a3412}
+.wtable .cell-lg.sumc.bad{background:#7f1d1d;color:#fca5a5;border-color:#991b1b}
+.wtable .wsum{color:var(--gold);font-weight:700;min-width:44px;text-align:center;font-size:13px}
+.havechip{display:inline-flex;align-items:center;gap:5px;background:#1d2a4a;border:1px solid #33507c;border-radius:999px;padding:3px 9px;font-size:12px;margin:2px 3px 2px 0}
+.havechip i{cursor:pointer;font-style:normal;color:#7f9ac4;padding:0 1px}
+.havechip i:hover{color:#f87171}
+/* ── модал, архив, черновики, diary/reg редизайн ── */
+#modalWrap{position:fixed;inset:0;background:rgba(5,8,15,.72);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+#modalWrap.show{display:flex}
+.modal{background:var(--panel);border:1px solid #3b82f6;border-radius:18px;max-width:440px;width:100%;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+.modal h3{margin:0 0 10px;font-size:17px}
+.modal p{margin:0 0 16px;font-size:14px;color:var(--muted);line-height:1.5}
+.modal .m-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.lockb{border:1px dashed var(--gold);background:rgba(255,201,60,.07);color:var(--gold);padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.cancel-badge{border-color:#7f1d1d!important;color:#fca5a5!important}
+.arch-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.arch-filters select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text);font-size:13px}
+.step-due{font-size:10px;color:var(--muted);white-space:nowrap}
+.step-due.over{color:#f87171;font-weight:700}
+.edit-mode{outline:1px dashed #7c3aed;outline-offset:6px;border-radius:14px}
+.reg-card{border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.reg-card .rc-main{min-width:0;flex:1}
+.reg-card .rc-name{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.reg-card .rc-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.reg-card .rc-amt{font-size:17px;font-weight:800;white-space:nowrap;color:#ffd97a}
+.diary-card{border:1px solid var(--line);border-left:3px solid #7c3aed;border-radius:12px;background:var(--panel2);padding:10px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+.diary-card .dc-mood{font-size:22px}
+.diary-card .dc-main{flex:1;min-width:0}
+.diary-card .dc-text{font-size:14px;overflow-wrap:anywhere}
+.diary-card .dc-date{font-size:11px;color:var(--muted);margin-top:2px}
+.diary-card.dc-today{border-left-color:var(--gold)}
+.cat-block{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.cat-block.exp{border-left:4px solid var(--red)}
+.cat-block.inc{border-left:4px solid var(--green)}
+.cat-block h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+@media(max-width:640px){.xpbar{width:160px}.g-title{font-size:15px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⚔️ ЖИЗНЬ: ИГРА<span class="sub">цели · квесты · статистика · деньги</span></div>
+  <div class="player-card">
+    <div class="avatar">🧙</div>
+    <div class="pet" id="pet" title="Твой спутник — растёт вместе с уровнем">🥚</div>
+    <div>
+      <div class="pname" id="playerName" title="Нажми, чтобы изменить имя" onclick="editName()">Игрок</div>
+      <div class="prank" id="playerRank">Ур. 1 · Новичок</div>
+      <div class="xpbar"><div class="xpfill" id="xpFill" style="width:0%"></div></div>
+      <div class="pxp" id="xpText">0 / 100 XP</div>
+    </div>
+  </div>
+</header>
+
+<div class="storage-note hidden" id="storageNote">⚠️ В этом превью данные не сохраняются между открытиями. Скачай файл и открой его в браузере — там всё будет сохраняться автоматически (плюс резервные копии в разделе ⚙️).</div>
+
+<nav class="tabs">
+  <button class="active" data-tab="goals" onclick="switchTab('goals')">🎯 Цели и мечты</button>
+  <button data-tab="habits" onclick="switchTab('habits')">🔥 Привычки</button>
+  <button data-tab="money" onclick="switchTab('money')">💰 Финансы</button>
+  <button data-tab="stats" onclick="switchTab('stats')">📈 Статистика</button>
+  <button data-tab="settings" onclick="switchTab('settings')">⚙️</button>
+</nav>
+
+<main>
+  <!-- ═══════════ ЦЕЛИ И МЕЧТЫ ═══════════ -->
+  <section class="tab" id="tab-goals">
+    <div class="card concept">
+      <b>Схема игры:</b> ✅ <b>Задача</b> — маленькое дело (шаги по +10 XP) → 🎯 <b>Цель</b> — дело на недели-месяцы (шаги по +20 XP) → ✨ <b>Мечта</b> — большая история (шаги по +50 XP).
+      Разбивай цель на шаги, отмечай выполненные — получай XP, качай уровень, а прогресс-бары покажут, насколько ты близко к мечте.
+      Бонус за полное выполнение: <b>+30 / +100 / +300 XP</b>.
+    </div>
+    <div class="card">
+      <h2>📜 Квесты дня</h2>
+      <div id="questList"></div>
+      <div class="hint">Каждый день — три новых. Завтра будут другие.</div>
+    </div>
+    <div class="card">
+      <h2>➕ Новая запись</h2>
+      <form onsubmit="return addGoal()">
+        <div class="row">
+          <input id="gTitle" type="text" placeholder="Например: Прочитать 12 книг за год" required style="flex:1;min-width:220px">
+          <input id="gDeadline" type="date" title="Дедлайн (необязательно)">
+          <button class="btn primary" type="submit">Добавить</button>
+        </div>
+        <div class="row chips" style="margin-bottom:0">
+          <label class="chip"><input type="radio" name="gtype" value="task" checked><span>✅ Задача · +10 XP за шаг</span></label>
+          <label class="chip"><input type="radio" name="gtype" value="goal"><span>🎯 Цель · +20 XP за шаг</span></label>
+          <label class="chip"><input type="radio" name="gtype" value="dream"><span>✨ Мечта · +50 XP за шаг</span></label>
+        </div>
+      </form>
+    </div>
+    <div class="filters" id="filters">
+      <button class="active" data-f="all" onclick="setFilter('all')">Все активные</button>
+      <button data-f="task" onclick="setFilter('task')">✅ Задачи</button>
+      <button data-f="goal" onclick="setFilter('goal')">🎯 Цели</button>
+      <button data-f="dream" onclick="setFilter('dream')">✨ Мечты</button>
+      <button data-f="arch" onclick="setFilter('arch')">🗄️ Архив</button>
+    </div>
+    <div class="arch-filters hidden" id="archFilters">
+      <select onchange="ARCH.type=this.value;renderGoals()">
+        <option value="all">Все типы</option>
+        <option value="task">Задачи</option>
+        <option value="goal">Цели</option>
+        <option value="dream">Мечты</option>
+      </select>
+      <select onchange="ARCH.period=this.value;renderGoals()">
+        <option value="all">За всё время</option>
+        <option value="7">Последние 7 дней</option>
+        <option value="30">Последние 30 дней</option>
+        <option value="365">Последний год</option>
+      </select>
+    </div>
+    <div id="goalList"></div>
+  </section>
+
+  <!-- ═══════════ ПРИВЫЧКИ ═══════════ -->
+  <section class="tab hidden" id="tab-habits">
+    <div class="card concept">
+      <b>Неделя на экран:</b> привычки сгруппированы по времени суток — 🌅 утро / 🌙 вечер / 🕐 весь день. Клик по ⬜ — отметка <b>+5 XP</b> (✅ не снимается), закрыл все за день — бонус <b>+25 XP «идеальный день»</b> 🌟
+      Стрелками ‹ › листай недели, снизу — итог за день (🟢 ≥80% · 🟠 50–79% · 🔴 &lt;50%). Весь месяц целиком — в «Итогах месяца» ниже.
+    </div>
+    <div class="card hidden" id="ritualCard">
+      <h2 id="ritualTitle">🌅 Утренний ритуал</h2>
+      <div id="ritualBody"></div>
+    </div>
+    <div class="card">
+      <div class="weeknav">
+        <button class="btn sm" onclick="shiftWeek(-1)">‹</button>
+        <div class="month-label" id="weekLabel">—</div>
+        <button class="btn sm" onclick="shiftWeek(1)">›</button>
+        <button class="btn sm ghost" onclick="currentWeekBtn()">Текущая неделя</button>
+      </div>
+      <div class="grid-scroll" id="habitGrid"></div>
+    </div>
+    <div class="card">
+      <div class="month-nav">
+        <button class="btn sm" onclick="shiftMonth(-1)">‹</button>
+        <div class="month-label" id="monthLabel2">—</div>
+        <button class="btn sm" onclick="shiftMonth(1)">›</button>
+        <button class="btn sm ghost" onclick="setMonth(curMonth())">Текущий месяц</button>
+      </div>
+      <h2>🧠 Итоги месяца</h2><div class="hstats" id="habitStats"></div>
+    </div>
+    <div class="card">
+      <h2>📅 Недельные привычки</h2>
+      <div class="sugg" id="weekSugg" style="margin-bottom:10px"></div>
+      <div class="grid-scroll" id="weeklyGrid"></div>
+      <div class="row" style="margin:12px 0 0">
+        <input id="wName" type="text" placeholder="Например: 🧹 Большая уборка" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')addWeeklyFromInput()">
+        <button class="btn primary" onclick="addWeeklyFromInput()">Добавить</button>
+      </div>
+      <div class="hint">То, что делаешь раз в неделю — как «ЕЖЕНЕДЕЛЬНЫЕ ПРИВЫЧКИ» в таблице из ролика. Столбцы — последние 5 недель.</div>
+    </div>
+    <div class="card">
+      <h2>📖 Дневник — одной строкой</h2>
+      <div class="mood" id="moodRow">
+        <label><input type="radio" name="mood" value="🔥" checked><span>🔥</span></label>
+        <label><input type="radio" name="mood" value="😄"><span>😄</span></label>
+        <label><input type="radio" name="mood" value="🙂"><span>🙂</span></label>
+        <label><input type="radio" name="mood" value="😐"><span>😐</span></label>
+        <label><input type="radio" name="mood" value="😔"><span>😔</span></label>
+      </div>
+      <div class="row" style="margin-bottom:0">
+        <input id="dDate" type="date" title="За какой день запись" style="max-width:165px">
+        <input id="dText" type="text" placeholder="Как прошёл день?" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')saveDiary()">
+        <button class="btn primary" onclick="saveDiary()">Записать</button>
+      </div>
+      <div id="diaryList"></div>
+    </div>
+    <div class="card">
+      <h2>➕ Новая привычка</h2>
+      <div class="hint" style="margin:0 0 10px">Шаг 1: реши <b style="color:var(--text)">когда</b> ты будешь это делать — нажми на карточку. Шаг 2: впиши название (или тыкни готовую кнопку внутри карточки). Вечером и утром эти привычки соберутся в ритуал 🌅🌙</div>
+      <div class="tod-grid" id="todGrid"></div>
+      <div class="row" style="margin-bottom:0">
+        <input id="hName" type="text" placeholder="Своё название, эмодзи можно прямо в тексте" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')addHabitFromInput()">
+        <button class="btn primary" id="hAddBtn" onclick="addHabitFromInput()">＋ Добавить (весь день)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ФИНАНСЫ ═══════════ -->
+  <section class="tab hidden" id="tab-money">
+    <div class="card">
+      <div class="month-nav">
+        <button class="btn sm" onclick="shiftMonth(-1)">‹</button>
+        <div class="month-label" id="monthLabel">—</div>
+        <button class="btn sm" onclick="shiftMonth(1)">›</button>
+        <button class="btn sm ghost" onclick="setMonth(curMonth())">Текущий месяц</button>
+      </div>
+      <div class="sumgrid" id="sumGrid"></div>
+    </div>
+    <div class="card">
+      <h2>➕ Новая запись</h2>
+      <form onsubmit="return addMoney()">
+        <div class="row chips" style="margin-bottom:10px">
+          <label class="chip"><input type="radio" name="mtype" value="expense" checked onchange="updateCatList()"><span>📤 Расход</span></label>
+          <label class="chip"><input type="radio" name="mtype" value="income" onchange="updateCatList()"><span>📥 Доход</span></label>
+        </div>
+        <div class="row" style="margin-bottom:0">
+          <input id="mAmt" type="number" min="0" step="0.01" placeholder="Сумма, ₽" required style="max-width:150px">
+          <input id="mCat" list="catList" placeholder="Категория" required style="max-width:180px">
+          <input id="mDate" type="date" style="max-width:165px">
+          <input id="mNote" type="text" placeholder="Заметка (необязательно)" style="flex:1;min-width:160px">
+          <button class="btn primary" type="submit">Добавить</button>
+        </div>
+      </form>
+      <div class="hint">Веди учёт честно, до копейки — каждая запись даёт +5 XP ⚡ Новые категории сами запоминаются и подсказываются в следующий раз.</div>
+      <datalist id="catList"></datalist>
+      <datalist id="expCatList"></datalist>
+      <datalist id="incCatList"></datalist>
+    </div>
+    <div class="card">
+      <h2>🎯 Бюджет vs Факт</h2>
+      <div id="budgetList"></div>
+      <div class="row" style="margin:12px 0 0">
+        <input id="bCat" list="expCatList" placeholder="Категория" style="max-width:180px">
+        <input id="bAmt" type="number" min="0" placeholder="Лимит на месяц, ₽" style="max-width:170px">
+        <button class="btn" onclick="addBudget()">Задать лимит</button>
+      </div>
+      <div class="hint">План (лимит) против факта по каждой категории. Перелимит подсвечивается красным.</div>
+      <div id="budChart"></div>
+      <div class="pie-flex"><div id="pieChart"></div><div class="legend" id="pieLegend"></div></div>
+    </div>
+    <div class="card">
+      <h2>🔄 Регулярные платежи и подписки</h2>
+      <div id="regList"></div>
+      <div class="row" style="margin:12px 0 0">
+        <input id="rName" type="text" placeholder="Название (Яндекс Музыка)" style="min-width:170px;flex:1">
+        <input id="rAmt" type="number" min="0" placeholder="Сумма, ₽" style="max-width:120px">
+        <input id="rCat" list="expCatList" placeholder="Категория" style="max-width:150px">
+        <input id="rDay" type="number" min="1" max="31" placeholder="День" title="День месяца" style="max-width:80px">
+        <button class="btn" onclick="addRegular()">Добавить</button>
+      </div>
+      <div class="hint">В день платежа exe напомнит системным уведомлением (🔔 автоматически, в 10:00). Кнопка «Внести» создаст запись в нужном месяце.</div>
+    </div>
+    <div class="card"><h2>📊 Категории за месяц</h2><div id="catChart"></div></div>
+    <div class="card"><h2>🧾 Все записи месяца</h2><div id="entryList"></div></div>
+  </section>
+
+  <!-- ═══════════ СТАТИСТИКА ═══════════ -->
+  <section class="tab hidden" id="tab-stats">
+    <div class="statgrid" id="statGrid"></div>
+    <div class="card"><h2>🗓️ Год активности</h2><div class="hint" id="heatStats" style="margin:0 0 10px"></div><div class="heatwrap" id="heatGrid"></div><div class="legend" style="margin-top:8px">меньше <i class="hc"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i> больше</div></div>
+    <div class="card"><h2>🧾 Отчёт за месяц</h2><div class="row" style="margin-bottom:0"><button class="btn primary" onclick="downloadReport()">📸 Скачать PNG-отчёт</button></div><div class="hint">Красивая карточка за выбранный месяц (‹ › в финансах/привычках): деньги, привычки, цели и итоги. Можно кидать в сторис.</div></div>
+    <div class="card"><h2>🏅 Достижения</h2><div class="ach-grid" id="achGrid"></div></div>
+    <div class="card"><h2>📈 XP за последние 7 дней</h2><div class="chart" id="chart7"></div></div>
+    <div class="card"><h2>🚀 Прогресс до цели / мечты</h2><div id="goalProg"></div></div>
+    <div class="card"><h2>💰 Финансы текущего месяца</h2><div class="sumgrid" id="moneyMini"></div></div>
+  </section>
+
+  <!-- ═══════════ НАСТРОЙКИ ═══════════ -->
+  <section class="tab hidden" id="tab-settings">
+    <div class="card">
+      <h2>🧙 Герой</h2>
+      <div class="row" style="margin-bottom:0">
+        <input id="pName" maxlength="24" style="flex:1" placeholder="Имя героя">
+        <button class="btn primary" onclick="saveName()">Сохранить</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>☁️ Синхронизация (Яндекс Диск)</h2>
+      <div class="row"><input id="sToken" type="password" placeholder="OAuth-токен" style="flex:1;min-width:220px"><button class="btn" onclick="syncSaveToken()">Сохранить токен</button></div>
+      <div class="row"><input id="sPath" type="text" placeholder="/life-rpg-game/state.json" style="flex:1;min-width:220px"><button class="btn" onclick="syncSavePath()">Сохранить путь</button></div>
+      <div class="row"><label class="chip"><input type="checkbox" id="sAuto" onchange="syncAutoToggle(this.checked)"><span>☁️ Автосинк при изменениях</span></label></div>
+      <div class="row">
+        <button class="btn primary" onclick="syncRun('auto')">🔄 Синхронизировать</button>
+        <button class="btn" onclick="syncRun('pull')">⬇️ Скачать с Диска</button>
+        <button class="btn" onclick="syncRun('push')">⬆️ Залить на Диск</button>
+        <button class="btn" onclick="netTest()">📡 Проверить соединение</button>
+        <button class="btn" onclick="location.reload()">⟳ Перезапуск</button>
+      </div>
+      <div class="hint" id="syncStatus">Статус: не настроено</div>
+      <div class="hint">Один раз получи токен по инструкции из файла <b>SYNC-IPHONE.md</b> (5 минут) — и телефон, и ПК будут работать с одними данными, файл <b>life-rpg-game/state.json</b> появится на твоём Диске. Токен хранится только на устройстве и в экспорт не попадает.</div>
+    </div>
+    <div class="card">
+      <details>
+      <summary>💾 Резервная копия и перенос</summary>
+      <div class="row" style="margin-top:12px"><button class="btn" onclick="exportJson()">Сформировать</button><button class="btn" onclick="copyJson()">Скопировать</button></div>
+      <textarea id="exportArea" rows="6" readonly placeholder="Нажми «Сформировать» — здесь появится JSON со всеми твоими данными"></textarea>
+      <h2 style="margin-top:16px">📥 Импорт</h2>
+      <textarea id="importArea" rows="4" placeholder="Вставь сюда JSON и нажми «Импортировать»"></textarea>
+      <div class="row" style="margin-bottom:0"><button class="btn primary" onclick="importJson()">Импортировать</button></div>
+      </details>
+    </div>
+    <div class="card">
+      <h2>🔊 Звуки и напоминания</h2>
+      <div class="row" style="margin-bottom:10px">
+        <label class="chip"><input type="checkbox" id="sndToggle" onchange="toggleSound(this.checked)"><span>🔊 Звуки наград включены</span></label>
+        <label class="chip"><input type="checkbox" id="ritToggle" onchange="toggleRituals(this.checked)"><span>🌅🌙 Карточки ритуалов (утро/вечер)</span></label>
+      </div>
+      <div class="hint">Ритуалы — это быстрый чек-лист «что сейчас»: появляется только в своё время и только если остались неотмеченные привычки. Закрыл — карточка сама исчезает. Не нравится — выключай, всё останется в недельной сетке.</div>
+      <div class="hint" style="margin-bottom:0">В exe-версии программа напомнит вечером закрыть привычки и квесты дня. Время меняется флагом: <b>python app.py --remind 20:30</b>, отключить: --no-remind.</div>
+    </div>
+    <div class="card">
+      <h2>🎯 Мой стартовый набор</h2>
+      <div class="hint" style="margin:0 0 10px">Собран под твои цели: <b style="color:var(--text)">питание · тренировки по утрам · режим · бюджет</b>. Одна кнопка — и привычки, недельные цели и квест-цель уже на месте. Дубли не добавляются.</div>
+      <div class="row" style="margin-bottom:0">
+        <button class="btn primary" onclick="starterPack(this)">Установить набор</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🔔 Напоминания по привычкам</h2>
+      <div id="remList"></div>
+      <div class="row" style="margin:10px 0 0">
+        <button class="btn" onclick="testNotifyBtn()">🔔 Проверить уведомление</button>
+      </div>
+      <div class="hint">Поставь время — и exe-версия напомнит системным уведомлением Windows, даже если окно игры свернуто (программа должна быть запущена). Пропущенная минута догоняется в течение 15 минут. Тест-кнопка ниже показывает уведомление прямо сейчас; если окна нет — Параметры Windows → Система → Уведомления → включи «Уведомления от приложений» и выключи «Не беспокоить». Причина любого сбоя пишется в %APPDATA%\LifeRPG\notify.log. В браузере уведомления не приходят — это фишка exe.</div>
+    </div>
+    <div class="card">
+      <h2>🧪 Демо и сброс</h2>
+      <div class="row" style="margin-bottom:0">
+        <button class="btn" onclick="fillDemo()">Заполнить примером</button>
+        <button class="btn danger" onclick="resetAll(this)">Сбросить всё</button>
+      </div>
+      <div class="hint">Сброс стирает прогресс ЛОКАЛЬНО И НА ДИСКЕ (пустая база сразу улетает в облако — восстановить старое будет нельзя). Токен синхронизации сохраняется. Демо заменяет данные примером без синка.</div>
+    </div>
+  </section>
+</main>
+
+<div id="modalWrap"><div class="modal" id="modalBox"></div></div>
+<div id="confetti"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+var LS_KEY='lifeRpgState_v1';
+function byId(id){return document.getElementById(id);}
+var TYPES={
+  task:{label:'Задача',icon:'✅',color:'#4ade80',step:10,bonus:30},
+  goal:{label:'Цель',icon:'🎯',color:'#60a5fa',step:20,bonus:100},
+  dream:{label:'Мечта',icon:'✨',color:'#c084fc',step:50,bonus:300}
+};
+var TYPE_WEIGHT={dream:0,goal:1,task:2};
+var RANKS=['Новичок','Ученик','Искатель','Странник','Авантюрист','Мастер','Виртуоз','Герой','Легенда','Бессмертный'];
+var CATS_INCOME=['Зарплата','Подработка','Подарок','Инвестиции','Продажа','Другое'];
+var CATS_EXPENSE=['Еда','Жильё','Транспорт','Здоровье','Развлечения','Обучение','Подписки','Одежда','Подарки','Другое'];
+var PALETTE=['#60a5fa','#f472b6','#facc15','#4ade80','#c084fc','#fb923c','#38bdf8','#f87171','#a3e635','#f43f5e'];
+var MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+var state=defaultState();
+var storageOK=true;
+
+function defaultState(){var t=today();return{player:{name:'Игрок',xp:0},goals:[],entries:[],log:[],habits:[],checks:{},budgets:{},dayBonus:{},milestones:{},questProg:{date:t,habits:0,steps:0,money:0,done:{}},ach:{},lastOpen:null,weeklies:[],wchecks:{},diary:{},regulars:[],ui:{filter:'all',month:null,week:null,sound:true}};}
+function dstr(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');}
+function today(){return dstr(new Date());}
+function curMonth(){return today().slice(0,7);}
+var _uidSeq=0;
+function uid(){return Date.now().toString(36)+(_uidSeq++).toString(36)+Math.random().toString(36).slice(2,6);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function fmtMoney(n){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n)+' ₽';}
+function fmtDate(ds){if(!ds)return'';var p=ds.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
+function daysLeft(dl){var a=new Date(dl+'T00:00:00'),b=new Date(today()+'T00:00:00');return Math.round((a-b)/86400000);}
+
+function load(){
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(raw){state=normalize(JSON.parse(raw));}
+  }catch(e){storageOK=false;}
+}
+function save(){
+  try{
+    checkAchievements();
+    state.updatedAt=Date.now();
+    localStorage.setItem(LS_KEY,JSON.stringify(state));
+    scheduleSync();
+    schedulePy();
+  }
+  catch(e){storageOK=false;byId('storageNote').classList.remove('hidden');}
+}
+function saveQuiet(){
+  try{checkAchievements();state.updatedAt=Date.now();localStorage.setItem(LS_KEY,JSON.stringify(state));schedulePy();}
+  catch(e){}
+}
+/* ── файл-сохранение через exe: пишется при каждом изменении, восстанавливается при старте ── */
+var _pyT=null;
+function pushStateToPy(){
+  try{
+    if(window.pywebview&&window.pywebview.api&&window.pywebview.api.save_state){
+      window.pywebview.api.save_state(JSON.stringify(state));
+    }
+  }catch(e){}
+}
+function schedulePy(){
+  clearTimeout(_pyT);
+  _pyT=setTimeout(pushStateToPy,2000);
+}
+function restoreFromPy(){
+  try{
+    if(!(window.pywebview&&window.pywebview.api&&window.pywebview.api.load_state)){
+      pushStateToPy();
+      return;
+    }
+    window.pywebview.api.load_state().then(function(raw){
+      var hadLocal=false;
+      try{hadLocal=!!localStorage.getItem(LS_KEY);}catch(e){}
+      if(raw&&!hadLocal){
+        try{
+          var obj=JSON.parse(raw);
+          if(obj&&obj.player){
+            state=normalize(obj);
+            renderAll();
+            toast('📂 Прогресс восстановлен из файла-сохранения','rare');
+          }
+        }catch(e){}
+      }
+      pushStateToPy();
+    });
+  }catch(e){pushStateToPy();}
+}
+window.addEventListener('beforeunload',pushStateToPy);
+function normalize(p){
+  var d=defaultState();
+  return{
+    player:Object.assign({},d.player,p.player||{}),
+    ui:Object.assign({},d.ui,p.ui||{}),
+    goals:Array.isArray(p.goals)?p.goals.filter(function(g){return g&&g.id&&g.title;}).map(function(g){
+      return{id:g.id,title:String(g.title),type:(TYPES[g.type]?g.type:'task'),deadline:g.deadline||null,createdAt:g.createdAt||today(),doneAt:g.doneAt||null,cancelledAt:g.cancelledAt||null,locked:!!g.locked,
+        steps:Array.isArray(g.steps)?g.steps.filter(function(s){return s&&s.text;}).map(function(s){return{id:s.id||uid(),text:String(s.text),done:!!s.done,doneAt:s.doneAt||null,due:s.due||null};}):[]};
+    }):[],
+    entries:Array.isArray(p.entries)?p.entries.filter(function(e){return e&&typeof e.amount==='number'&&isFinite(e.amount)&&e.amount>0&&(e.date||'').length>=10;}):[],
+    log:Array.isArray(p.log)?p.log:[],
+    habits:Array.isArray(p.habits)?p.habits.filter(function(h){return h&&h.id&&h.name;}).map(function(h){
+      var rm=null;
+      if(/^\d{2}:\d{2}$/.test(h.remind||'')){
+        var hh=+h.remind.slice(0,2),mm=+h.remind.slice(3,5);
+        if(hh<24&&mm<60)rm=h.remind;
+      }
+      return{id:h.id,name:String(h.name),createdAt:h.createdAt||today(),time:(h.time==='am'||h.time==='pm')?h.time:'',remind:rm};
+    }):[],
+    checks:(p.checks&&typeof p.checks==='object')?p.checks:{},
+    budgets:(p.budgets&&typeof p.budgets==='object')?p.budgets:{},
+    dayBonus:(p.dayBonus&&typeof p.dayBonus==='object')?p.dayBonus:{},
+    milestones:(p.milestones&&typeof p.milestones==='object')?p.milestones:{},
+    questProg:(p.questProg&&typeof p.questProg==='object')?Object.assign({date:today(),habits:0,steps:0,money:0,done:{},list:[]},p.questProg):{date:today(),habits:0,steps:0,money:0,done:{},list:[]},
+    ach:(p.ach&&typeof p.ach==='object')?p.ach:{},
+    lastOpen:p.lastOpen||null,
+    weeklies:Array.isArray(p.weeklies)?p.weeklies.filter(function(w){return w&&w.id&&w.name;}):[],
+    wchecks:(p.wchecks&&typeof p.wchecks==='object')?p.wchecks:{},
+    diary:(p.diary&&typeof p.diary==='object')?p.diary:{},
+    regulars:Array.isArray(p.regulars)?p.regulars:[],
+    cats:(p.cats&&typeof p.cats==='object'&&Array.isArray(p.cats.income)&&Array.isArray(p.cats.expense))?p.cats:{income:[],expense:[]},
+    tombstones:(p.tombstones&&typeof p.tombstones==='object')?p.tombstones:{},
+    updatedAt:p.updatedAt||0
+  };
+}
+
+function levelInfo(xp){var level=1,need=100,rem=xp;while(rem>=need){rem-=need;level++;need=100+(level-1)*50;}return{level:level,need:need,rem:rem};}
+function rankName(l){return RANKS[Math.min(l-1,RANKS.length-1)];}
+
+var toastTimer=null;
+function toast(msg,cls){
+  var t=byId('toast');t.textContent=msg;
+  t.className=cls||'';
+  t.style.animation='none';void t.offsetWidth;t.style.animation='';
+  t.classList.add('show');
+  if(/XP|🎉|🌟|📜|🏅|🎁/.test(msg)){
+    if(cls==='legendary'){snd('level');confetti();}
+    else if(cls==='rare'){snd('rare');}
+    else{snd('drop');}
+  }
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show');},cls==='legendary'?4600:3200);
+}
+var AC=null;
+function tone(f,t0,d,type,vol){
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.13,t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+  o.connect(g);g.connect(AC.destination);
+  o.start(t0);o.stop(t0+d+0.05);
+}
+function snd(kind){
+  if(state.ui.sound===false)return;
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    var t=AC.currentTime;
+    var S={drop:[[880,0,.09]],rare:[[659,0,.1],[880,.1,.1],[1319,.2,.18]],level:[[523,0,.11],[659,.11,.11],[784,.22,.11],[1047,.33,.22]],quest:[[740,0,.09],[988,.09,.14]]}[kind]||[[880,0,.08]];
+    S.forEach(function(n){tone(n[0],t+n[1],n[2],n[0]>1000?'triangle':'sine');});
+  }catch(e){}
+}
+function confetti(){
+  try{
+    var c=byId('confetti');c.innerHTML='';
+    var EM=['🎉','✨','🌟','⭐','🏆','🥳'];
+    for(var i=0;i<16;i++){
+      var s=document.createElement('span');
+      s.textContent=EM[i%EM.length];
+      s.style.left=(4+Math.random()*92)+'%';
+      s.style.animationDelay=(Math.random()*0.4)+'s';
+      s.style.fontSize=(14+Math.random()*14)+'px';
+      c.appendChild(s);
+    }
+    setTimeout(function(){c.innerHTML='';},2600);
+  }catch(e){}
+}
+
+var combo={n:0,t:0},_lvlUp=false;
+function justLeveled(){return _lvlUp;}
+function award(base,reason){
+  var xp=Math.max(0,base),extra=[],cls=null;
+  if(base>0){
+    var now=Date.now();
+    combo.n=(now-combo.t<60000)?combo.n+1:1;combo.t=now;
+    if(combo.n>=2){var cb=Math.round(base*0.3*(combo.n-1));if(cb>0){xp+=cb;extra.push('🔥 Комбо x'+combo.n+' +'+cb+' XP');}}
+    var r=Math.random();
+    if(r<0.02){var d1=100+Math.floor(Math.random()*4)*25;xp+=d1;extra.push('🌟 Редчайший дроп +'+d1+' XP');cls='legendary';}
+    else if(r<0.10){var d2=30+Math.floor(Math.random()*4)*10;xp+=d2;extra.push('✨ Редкий дроп +'+d2+' XP');if(!cls)cls='rare';}
+    else if(r<0.20){var d3=10+Math.floor(Math.random()*3)*5;xp+=d3;extra.push('🍀 Удача +'+d3+' XP');}
+  }
+  var before=levelInfo(state.player.xp).level;
+  state.player.xp=Math.max(0,state.player.xp+xp);
+  state.log.push({d:today(),xp:xp,reason:reason+(extra.length?' · '+extra.join(', '):'')});
+  var after=levelInfo(state.player.xp);
+  _lvlUp=after.level>before;
+  if(_lvlUp){toast('🎉 Новый уровень: '+after.level+' — '+rankName(after.level)+'! 🐣','legendary');}
+  else{
+    var st=streak();
+    if(st>0&&!state.milestones['s'+st]&&(st===7||st===14||st===30||st===50||st===100)){
+      state.milestones['s'+st]=today();
+      toast('🔥 Серия — '+st+' дней подряд! Так держать!','legendary');
+    }
+  }
+  return{s:extra.length?'· '+extra.join(' · '):'',c:cls,lvl:_lvlUp};
+}
+
+/* ─────────── цели ─────────── */
+function addGoal(){
+  var t=byId('gTitle').value.trim();
+  if(!t)return false;
+  var r=document.querySelector('input[name=gtype]:checked');
+  state.goals.push({id:uid(),title:t,type:r?r.value:'task',deadline:byId('gDeadline').value||null,steps:[],createdAt:today(),doneAt:null,cancelledAt:null,locked:false});
+  byId('gTitle').value='';byId('gDeadline').value='';
+  save();renderGoals();renderStats();
+  toast('Черновик создан — добавь подзадачи и зафиксируй 🔒');
+  return false;
+}
+function setFilter(f){state.ui.filter=f;save();renderGoals();}
+function sortGoals(arr){
+  return arr.slice().sort(function(a,b){
+    var da=!!a.doneAt,db=!!b.doneAt;
+    if(da!==db)return da?1:-1;
+    if(!da&&TYPE_WEIGHT[a.type]!==TYPE_WEIGHT[b.type])return TYPE_WEIGHT[a.type]-TYPE_WEIGHT[b.type];
+    var xa=a.deadline||'9999-12-31',xb=b.deadline||'9999-12-31';
+    if(xa!==xb)return xa<xb?-1:1;
+    return (b.createdAt||'').localeCompare(a.createdAt||'');
+  });
+}
+function goalProgress(g){
+  var total=g.steps.length,done=g.steps.filter(function(s){return s.done;}).length;
+  var pct=total?Math.round(done/total*100):(g.doneAt?100:0);
+  return{done:done,total:total,pct:pct};
+}
+var ARCH={type:'all',period:'all'};
+function renderGoals(){
+  var f=state.ui.filter||'all';
+  document.querySelectorAll('#filters button').forEach(function(b){b.classList.toggle('active',b.dataset.f===f);});
+  var archBar=byId('archFilters');
+  if(archBar)archBar.classList.toggle('hidden',f!=='arch');
+  var box=byId('goalList');
+  var goals,empty;
+  if(f==='arch'){
+    goals=sortGoals(state.goals.filter(function(g){return g.doneAt||g.cancelledAt;}));
+    if(ARCH.type!=='all')goals=goals.filter(function(g){return g.type===ARCH.type;});
+    if(ARCH.period!=='all'){
+      var lim=ARCH.period==='7'?7:ARCH.period==='30'?30:365;
+      var min=dstr(new Date(Date.now()-lim*86400000));
+      goals=goals.filter(function(g){var d=g.doneAt||g.cancelledAt;return d&&d>=min;});
+    }
+    empty='<div class="empty">Архив пуст. Выполненные и отменённые будут жить тут 🗄️</div>';
+  }else{
+    goals=sortGoals(state.goals.filter(function(g){return !g.doneAt&&!g.cancelledAt;}));
+    if(f!=='all')goals=goals.filter(function(g){return g.type===f;});
+    empty='<div class="empty">Тут пока пусто. Добавь задачу, цель или мечту — и погнали! ⚡</div>';
+  }
+  if(!goals.length){box.innerHTML=empty;return;}
+  box.innerHTML=goals.map(goalCard).join('');
+}
+function renderGoalCard(gid){
+  var g=state.goals.find(function(x){return x.id===gid;});
+  if(!g)return;
+  renderGoals();
+}
+function goalCard(g){
+  var T=TYPES[g.type]||TYPES.task;
+  var p=goalProgress(g);
+  var editing=!g.doneAt&&!g.cancelledAt&&g._edit===true;
+  var meta='';
+  if(g.cancelledAt)meta=' · отменено '+fmtDate(g.cancelledAt);
+  else if(g.doneAt)meta=' · выполнено '+fmtDate(g.doneAt);
+  else if(g.deadline){
+    var n=daysLeft(g.deadline);
+    meta=n<0?' · <span style="color:#f87171">просрочено на '+(-n)+' дн.</span>':' · осталось '+n+' дн.';
+  }
+  var canEditSteps=editing||( !g.doneAt&&!g.cancelledAt&&!g.locked );
+  var steps=g.steps.map(function(s){
+    var due='';
+    if(s.due&&!s.done){
+      var n=daysLeft(s.due);
+      due=n<0?'<span class="step-due over">❗ просрочено на '+(-n)+' дн</span>':'<span class="step-due">до '+fmtDate(s.due)+'</span>';
+    }else if(s.due){due='<span class="step-due">✓ '+fmtDate(s.due)+'</span>';}
+    var del=canEditSteps?'<button class="mini" title="Удалить подзадачу" onclick="delStep(\''+g.id+'\',\''+s.id+'\')">✕</button>':'';
+    var duedate=canEditSteps?'<input type="date" class="step-due" value="'+(s.due||'')+'" onchange="setStepDue(\''+g.id+'\',\''+s.id+'\',this.value)" title="Дедлайн подзадачи (необязательно)">':'';
+    return '<li class="step '+(s.done?'done':'')+'">'
+      +'<input type="checkbox" '+(s.done?'checked disabled':'')+' '+(g.doneAt||g.cancelledAt?'disabled':'')+' onchange="toggleStep(\''+g.id+'\',\''+s.id+'\',this.checked)">'
+      +'<span class="s-text">'+esc(s.text)+'</span>'
+      +due+duedate
+      +'<span class="s-xp">'+(s.done?'+'+T.step+' XP':'+'+T.step)+'</span>'
+      +del
+      +'</li>';
+  }).join('');
+  var head;
+  if(editing){
+    head='<div class="g-head"><span class="g-icon">'+T.icon+'</span>'
+      +'<input id="et-'+g.id+'" value="'+esc(g.title)+'" style="flex:1;min-width:0;background:var(--panel2);border:1px solid #7c3aed;border-radius:8px;padding:6px 10px;color:var(--text);font-size:15px">'
+      +'<input type="date" value="'+(g.deadline||'')+'" onchange="window._tmpDl=this.value" style="max-width:150px">'
+      +'</div>';
+  }else{
+    var badges='<span class="badge" style="border-color:'+T.color+';color:'+T.color+'">'+T.label+'</span>'
+      +(g.locked?'':'<span class="lockb">📝 черновик</span>')
+      +(g.cancelledAt?'<span class="badge cancel-badge">отменена</span>':'');
+    var btns='';
+    if(!g.doneAt&&!g.cancelledAt){
+      btns='<button class="mini" title="Редактировать название и подзадачи" onclick="editGoal(\''+g.id+'\')">✏️</button>';
+      if(!g.locked)btns+='<button class="mini" title="Зафиксировать: подзадачи станут неизменяемыми (правка — через ✏️)" onclick="fixGoal(\''+g.id+'\')">🔒</button>';
+      btns+='<button class="mini" title="Не актуально — убрать в архив" onclick="cancelGoalBtn(this,\''+g.id+'\')">⬇️</button>';
+    }else{
+      btns='<button class="mini" title="Удалить насовсем" onclick="delGoalBtn(this,\''+g.id+'\')">✕</button>';
+    }
+    head='<div class="g-head"><span class="g-icon">'+T.icon+'</span>'
+      +'<div class="g-title '+((g.doneAt||g.cancelledAt)?'tdone':'')+'">'+esc(g.title)+'</div>'
+      +badges+btns+'</div>';
+  }
+  var stepAdd=canEditSteps?'<li class="step-add"><input type="text" placeholder="＋ подзадача — Enter" onkeydown="stepKey(event,\''+g.id+'\')"></li>':(!g.steps.length?'<div class="hint">'+(g.locked?'Подзадач нет. Жми ✏️, чтобы добавить.':'Добавь подзадачи, потом 🔒 Зафиксировать.')+'</div>':'');
+  var actions='';
+  if(!g.doneAt&&!g.cancelledAt){
+    actions='<div class="g-actions">';
+    if(editing)actions+='<button class="btn primary sm" onclick="doneEdit(\''+g.id+'\')">✔ Готово (сохранить)</button>';
+    else{
+      if(g.locked&&g.steps.length)actions+='<button class="btn gold sm" onclick="completeGoalConfirm(\''+g.id+'\')">🏆 Выполнить целиком (+'+T.bonus+' XP)</button> ';
+      if(!g.locked&&g.steps.length)actions+='<button class="btn gold sm" onclick="fixGoal(\''+g.id+'\',true)">🔒 Зафиксировать подзадачи</button> ';
+    }
+    actions+='</div>';
+  }
+  return '<div class="goal '+(g.doneAt?'done':'')+' '+(editing?'edit-mode':'')+'" data-gid="'+g.id+'" style="--c:'+T.color+'">'
+    +head
+    +'<div class="meta">'+(g.deadline?'дедлайн '+fmtDate(g.deadline):'без дедлайна')+meta+'</div>'
+    +'<div class="prog"><div class="prog-fill" style="width:'+p.pct+'%;background:linear-gradient(90deg,'+T.color+'55,'+T.color+')"></div></div>'
+    +'<div class="meta">'+p.done+'/'+p.total+' подзадач · '+p.pct+'%</div>'
+    +'<ul class="steps">'+steps+stepAdd+'</ul>'
+    +actions
+    +'</div>';
+}
+function stepKey(e,gid){if(e.key==='Enter')addStep(gid,e.target.value);}
+function addStep(gid,text){
+  var g=state.goals.find(function(x){return x.id===gid;});if(!g)return;
+  text=(text||'').trim();if(!text)return;
+  g.steps.push({id:uid(),text:text,done:false,doneAt:null,due:null});
+  save();renderGoalCard(gid);renderStats();
+}
+function setStepDue(gid,sid,v){
+  var g=state.goals.find(function(x){return x.id===gid;});if(!g)return;
+  var s=g.steps.find(function(x){return x.id===sid;});if(!s)return;
+  s.due=v||null;
+  save();renderGoalCard(gid);
+}
+function delStep(gid,sid){
+  var g=state.goals.find(function(x){return x.id===gid;});if(!g)return;
+  g.steps=g.steps.filter(function(s){return s.id!==sid;});
+  save();renderGoalCard(gid);renderStats();
+}
+function toggleStep(gid,sid,checked){
+  var g=state.goals.find(function(x){return x.id===gid;});if(!g||g.doneAt||g.cancelledAt)return;
+  var s=g.steps.find(function(x){return x.id===sid;});if(!s||s.done)return;
+  var xp=TYPES[g.type].step;
+  s.done=true;s.doneAt=today();
+  snd('drop');
+  var r=award(xp,'Шаг: '+g.title);
+  if(!r.lvl)toast('⚡ +'+xp+' XP · подзадача закрыта!'+(r.s?' '+r.s:''),r.c);
+  bumpQuest('steps',1);
+  var p=goalProgress(g);
+  if(p.total>0&&p.done===p.total){
+    save();
+    completeGoalConfirm(gid);
+    return;
+  }
+  save();renderGoalCard(gid);renderHeader();renderStats();
+}
+function editGoal(gid){
+  var g=state.goals.find(function(x){return x.id===gid;});if(!g)return;
+  g._edit=true;
+  renderGoalCard(gid);
+}
+function doneEdit(gid){
+  var g=state.goals.find(function(x){return x.id===gid;});if(!g)return;
+  var inp=byId('et-'+gid);
+  if(inp&&inp.value.trim())g.title=inp.value.trim();
+  var dl=document.querySelector('.goal[data-gid="'+gid+'"] input[type=date]');
+  if(dl)g.deadline=dl.value||null;
+  g._edit=false;
+  save();renderGoalCard(gid);
+  toast('Изменения сохранены ✅');
+}
+function fixGoal(gid,notify){
+  var g=state.goals.find(function(x){return x.id===gid;});if(!g)return;
+  g.locked=true;
+  save();renderGoalCard(gid);
+  if(notify)toast('🔒 Подзадачи зафиксированы — случайные правки закрыты (правка через ✏️)');
+}
+function cancelGoalBtn(btn,gid){
+  armedDelete(btn,function(){
+    var g=state.goals.find(function(x){return x.id===gid;});if(!g)return;
+    g.cancelledAt=today();g._edit=false;
+    save();renderGoals();renderStats();
+    toast('Задача ушла в архив 🗄️');
+  },'В архив?');
+}
+function completeGoalConfirm(gid){
+  var g=state.goals.find(function(x){return x.id===gid;});if(!g||g.doneAt)return;
+  var T=TYPES[g.type]||TYPES.task;
+  var p=goalProgress(g);
+  showModal('Все подзадачи закрыты! 🎉',
+    '«'+esc(g.title)+'» — '+p.done+' из '+p.total+' подзадач выполнено. Закрыть задачу целиком и получить бонус +'+T.bonus+' XP?',
+    [
+      {t:'🏆 Да, закрыть (+'+T.bonus+' XP)',cls:'gold',fn:'closeGoal(\''+gid+'\')'},
+      {t:'Пока нет',cls:'',fn:'hideModal()'}
+    ]);
+}
+function closeGoal(gid){
+  hideModal();
+  var g=state.goals.find(function(x){return x.id===gid;});if(!g||g.doneAt)return;
+  g.doneAt=today();g._edit=false;
+  g.steps.forEach(function(s){if(!s.done){s.done=true;s.doneAt=today();}});
+  var b=TYPES[g.type].bonus;
+  var r=award(b,'Выполнено: '+g.title);
+  if(!r.lvl)toast('🏆 «'+g.title+'» — выполнено! +'+b+' XP'+(r.s?' '+r.s:''),r.c);
+  save();renderGoals();renderHeader();renderStats();
+}
+function completeGoal(gid){closeGoal(gid);}
+
+/* ─────────── модал ─────────── */
+function showModal(title,text,buttons){
+  var w=byId('modalWrap'),b=byId('modalBox');
+  if(!w)return;
+  b.innerHTML='<h3>'+title+'</h3><p>'+text+'</p><div class="m-btns">'
+    +buttons.map(function(x,i){return '<button class="btn '+(x.cls||'')+'" onclick="'+x.fn+'">'+x.t+'</button>';}).join('')
+    +'</div>';
+  w.classList.add('show');
+}
+function hideModal(){var w=byId('modalWrap');if(w)w.classList.remove('show');}
+
+/* ─────────── удаление с подтверждением ─────────── */
+function armedDelete(btn,fn,label){
+  if(btn.dataset.armed==='1'){
+    btn.dataset.armed='0';btn.textContent=btn.dataset.old||btn.textContent;btn.classList.remove('armed');
+    fn();return;
+  }
+  btn.dataset.armed='1';btn.dataset.old=btn.textContent;btn.textContent=label||'Точно?';btn.classList.add('armed');
+  setTimeout(function(){
+    if(btn.isConnected){btn.dataset.armed='0';btn.textContent=btn.dataset.old||'✕';btn.classList.remove('armed');}
+  },2600);
+}
+function delGoalBtn(btn,gid){
+  armedDelete(btn,function(){
+    state.goals=state.goals.filter(function(g){return g.id!==gid;});
+    markDeleted('goal',gid);
+    save();renderGoals();renderStats();
+    toast('Удалено 🗑');
+  });
+}
+function delEntryBtn(btn,eid){
+  armedDelete(btn,function(){
+    state.entries=state.entries.filter(function(e){return e.id!==eid;});
+    markDeleted('entry',eid);
+    save();renderMoney();renderStats();renderHeader();
+    toast('Запись удалена 🗑');
+  });
+}
+
+/* ─────────── финансы ─────────── */
+function monthParts(){
+  var mm=state.ui.month||curMonth();
+  return[parseInt(mm.slice(0,4),10),parseInt(mm.slice(5,7),10)];
+}
+function setMonth(m){state.ui.month=m;save();renderMoney();renderHabits();}
+function shiftMonth(d){
+  var p=monthParts(),dt=new Date(p[0],p[1]-1+d,1);
+  state.ui.month=dstr(dt).slice(0,7);
+  save();renderMoney();renderHabits();
+}
+function monthLabel(){
+  var p=monthParts();
+  return MONTHS[p[1]-1]+' '+p[0];
+}
+function monthEntries(){
+  var mm=state.ui.month||curMonth();
+  return state.entries.filter(function(e){return (e.date||'').slice(0,7)===mm;})
+    .sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||((b.createdAt||0)-(a.createdAt||0));});
+}
+function addMoney(){
+  var amt=parseFloat(byId('mAmt').value);
+  if(!(amt>0)){toast('Введи сумму больше нуля 🙂');return false;}
+  var rt=document.querySelector('input[name=mtype]:checked');
+  var e={
+    id:uid(),type:rt?rt.value:'expense',
+    amount:Math.round(amt*100)/100,
+    cat:byId('mCat').value.trim()||'Другое',
+    note:byId('mNote').value.trim(),
+    date:byId('mDate').value||today(),
+    createdAt:Date.now()
+  };
+  state.entries.push(e);
+  rememberCat(e.type,e.cat);
+  byId('mAmt').value='';byId('mNote').value='';byId('mCat').value='';byId('mDate').value=today();
+  var r=award(5,'Запись в финансах');
+  bumpQuest('money',1);
+  save();renderMoney();fillCatList();renderHeader();renderStats();
+  if(!r.lvl)toast('⚡ +5 XP · запись сохранена'+(r.s?' '+r.s:''),r.c);
+  return false;
+}
+function renderMoney(){
+  byId('monthLabel').textContent=monthLabel();
+  var list=monthEntries();
+  var inc=list.filter(function(e){return e.type==='income';}).reduce(function(a,e){return a+e.amount;},0);
+  var exp=list.filter(function(e){return e.type==='expense';}).reduce(function(a,e){return a+e.amount;},0);
+  var bal=inc-exp;
+  byId('sumGrid').innerHTML=
+    '<div class="sum"><div class="lbl">📥 Доходы</div><div class="val income">'+fmtMoney(inc)+'</div></div>'
+    +'<div class="sum"><div class="lbl">📤 Расходы</div><div class="val expense">'+fmtMoney(exp)+'</div></div>'
+    +'<div class="sum"><div class="lbl">⚖️ Баланс (прибыль)</div><div class="val '+(bal>=0?'balance-pos':'balance-neg')+'">'+fmtMoney(bal)+'</div></div>';
+  byId('catChart').innerHTML=
+    '<div class="cat-block exp"><h3>📤 Расходы — '+fmtMoney(exp)+'</h3>'
+    +catChart(list.filter(function(e){return e.type==='expense';}),'')
+    +'</div>'
+    +'<div class="cat-block inc"><h3>📥 Доходы — '+fmtMoney(inc)+'</h3>'
+    +catChart(list.filter(function(e){return e.type==='income';}),'')
+    +'</div>';
+  byId('entryList').innerHTML=list.length
+    ?list.map(entryRow).join('')
+    :'<div class="empty">В этом месяце записей нет. Добавь первую сверху ✍️</div>';
+  renderBudgets(list);
+  renderRegulars();
+}
+function catChart(items,title){
+  if(!items.length)return'<div class="hint" style="margin:0">пока пусто</div>';
+  var agg={};
+  items.forEach(function(e){agg[e.cat]=(agg[e.cat]||0)+e.amount;});
+  var rows=Object.keys(agg).map(function(k){return[k,agg[k]];}).sort(function(a,b){return b[1]-a[1];});
+  var max=rows[0][1];
+  var html='';
+  rows.forEach(function(r,i){
+    var c=PALETTE[i%PALETTE.length];
+    html+='<div class="catrow"><div class="cat-top"><span>'+esc(r[0])+'</span><b>'+fmtMoney(r[1])+' · '+Math.round(r[1]/(rows.reduce(function(a,x){return a+x[1];},0)||1)*100)+'%</b></div>'
+      +'<div class="cat-track"><div class="cat-fill" style="width:'+Math.max(2,Math.round(r[1]/max*100))+'%;background:'+c+'"></div></div></div>';
+  });
+  return html;
+}
+function entryRow(e){
+  var inc=e.type==='income';
+  return '<div class="entry">'
+    +'<span class="e-ic">'+(inc?'📥':'📤')+'</span>'
+    +'<div class="e-main"><b>'+esc(e.cat)+'</b>'+(e.note?' <span class="e-note">· '+esc(e.note)+'</span>':'')+'<div class="e-date">'+fmtDate(e.date)+'</div></div>'
+    +'<div class="e-amt '+e.type+'">'+(inc?'+':'−')+fmtMoney(e.amount)+'</div>'
+    +'<button class="mini" title="Удалить" onclick="delEntryBtn(this,\''+e.id+'\')">✕</button>'
+    +'</div>';
+}
+
+/* ─────────── привычки ─────────── */
+var WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+var SUGGS={
+  am:[['🏋️ Тренировка утром','am'],['⏰ Подъём по будильнику','am'],['🚿 Холодный душ','am'],['🥐 Плотный завтрак','am']],
+  day:[['💧 3л воды',''],['🚶 10к шагов',''],['📚 Чтение',''],['✍️ 1000 слов',''],['💪 300 отжиманий','']],
+  pm:[['🥗 Питание по плану','pm'],['🚫 Без сахара и фастфуда','pm'],['😴 Отбой до 23:00','pm'],['🚫 Без алкоголя','pm']]
+};
+function hourNow(){return new Date().getHours();}
+function daysInMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7);return new Date(y,m,0).getDate();}
+function monthElapsedDays(ym){
+  if(ym<curMonth())return daysInMonth(ym);
+  if(ym>curMonth())return 0;
+  return +today().slice(8,10);
+}
+function checkKey(hid,d){return hid+'|'+d;}
+function habitDone(hid,d){return !!state.checks[checkKey(hid,d)];}
+function monthCheckCount(ym){var c=0;for(var k in state.checks){var d=k.split('|')[1]||'';if(d.slice(0,7)===ym)c++;}return c;}
+function ymDays(){var ym=state.ui.month||curMonth(),n=daysInMonth(ym),arr=[],y=+ym.slice(0,4),m=+ym.slice(5,7);for(var i=1;i<=n;i++)arr.push(dstr(new Date(y,m-1,i)));return arr;}
+function dayTotals(days){
+  var res={};
+  days.forEach(function(ds){
+    var dn=''+parseInt(ds.slice(8,10));
+    var act=state.habits.filter(function(h){return !h.createdAt||h.createdAt<=ds;});
+    var done=act.filter(function(h){return habitDone(h.id,ds);}).length;
+    res[dn]={done:done,total:act.length,pct:act.length?Math.round(done/act.length*100):0};
+  });
+  return res;
+}
+function tagClass(p,future){
+  if(future)return'tg-gray';
+  if(p>=80)return'tg-green';
+  if(p>=50)return'tg-orange';
+  if(p>0)return'tg-red';
+  return'tg-gray';
+}
+var TODS={
+  am:{t:'🌅 Утро',s:'5:00–12:00 · попадёт в утренний ритуал'},
+  pm:{t:'🌙 Вечер',s:'18:00–23:00 · попадёт в вечерний ритуал'},
+  day:{t:'🕐 Весь день',s:'без привязки · просто в сетке месяца'}
+};
+var gAddTime='';
+function setTodGrid(){
+  var g=byId('todGrid');
+  if(!g)return;
+  g.innerHTML=Object.keys(TODS).map(function(k){
+    var have=state.habits.filter(function(h){return h.time===k;});
+    var htxt=have.length?'<div class="have">Твои в этой карточке: '+have.map(function(h){
+      return '<span class="havechip">'+esc(h.name)+'<i title="Удалить привычку" onclick="event.stopPropagation();delHabitBtn(this,\''+h.id+'\')">✕</i></span>';
+    }).join('')+'</div>':'';
+    return '<div class="tod'+(gAddTime===k?' sel':'')+'" onclick="pickTod(\''+k+'\')">'
+      +'<div class="t1">'+TODS[k].t+'</div><div class="t2">'+TODS[k].s+'</div>'
+      +'<div class="sugg">'+SUGGS[k].map(function(p){return '<button onclick="event.stopPropagation();addHabit(\''+p[0]+'\',\''+p[1]+'\')">'+esc(p[0])+'</button>';}).join('')+'</div>'
+      +htxt+'</div>';
+  }).join('');
+  var btn=byId('hAddBtn');
+  if(btn)btn.textContent=gAddTime?'＋ В «'+TODS[gAddTime].t+'»':'＋ Добавить (весь день)';
+}
+function pickTod(k){
+  gAddTime=(gAddTime===k)?'':k;
+  setTodGrid();
+}
+function addHabitFromInput(){addHabit(byId('hName').value,gAddTime);}
+function cycleHabitTime(hid){
+  var h=state.habits.find(function(x){return x.id===hid;});
+  if(!h)return;
+  h.time=(h.time==='am')?'pm':(h.time==='pm')?'':'am';
+  save();renderHabits();
+  toast('Время: '+(h.time==='am'?'🌅 Утро':h.time==='pm'?'🌙 Вечер':'🕐 Весь день'));
+}
+function addHabit(name,time){
+  name=(name||'').trim();
+  if(!name)return;
+  if(state.habits.some(function(h){return h.name===name;})){
+    byId('hName').value='';
+    toast('Такая привычка уже есть 🙂');
+    setTodGrid();
+    return;
+  }
+  state.habits.push({id:uid(),name:name,createdAt:today(),time:time||'',remind:null});
+  byId('hName').value='';
+  save();renderHabits();renderStats();renderReminders();pushSchedule();
+  toast('Привычка добавлена 🔥');
+}
+function delHabitBtn(btn,hid){
+  armedDelete(btn,function(){
+    var removed=[];
+    state.habits=state.habits.filter(function(h){
+      if(h.id===hid){removed.push(h.name);return false;}
+      return true;
+    });
+    for(var k in state.checks)if(k.indexOf(hid+'|')===0){markDeleted('checks',null,k);delete state.checks[k];}
+    markDeleted('habit',hid);
+    save();renderHabits();renderStats();renderReminders();pushSchedule();
+    toast(removed.length?('Привычка удалена 🗑 ('+removed[0]+')'):'Удалено 🗑');
+  });
+}
+function toggleHabit(hid,d,checked){
+  var k=checkKey(hid,d);
+  if(checked){
+    state.checks[k]=1;
+    var r=award(5,'Привычка');
+    var msg='⚡ +5 XP · привычка отмечена';
+    var h=state.habits.find(function(x){return x.id===hid;});
+    if(h&&h.time==='am'&&hourNow()<9&&d===today()){
+      var rb=award(5,'Ранний старт');
+      msg+=' · 🌅 Ранний старт +5 XP';
+      if(rb.c&&!r.c)r.c=rb.c;
+    }
+    if(!r.lvl)toast(msg+(r.s?' '+r.s:''),r.c);
+    bumpQuest('habits',1);
+  }else{
+    toast('🔒 Закрытые дни не снимаются — так честно. История есть история 🙂');
+    renderHabits();
+    return;
+  }
+  var dn=parseInt(d.slice(8,10));
+  var dt=dayTotals(ymDays());
+  if(checked&&state.habits.length&&dt[dn]&&dt[dn].pct===100&&!state.dayBonus[d]){
+    state.dayBonus[d]=1;
+    var r2=award(25,'Идеальный день');
+    if(!r2.lvl)toast('🌟 Идеальный день! Все привычки закрыты, +25 XP'+(r2.s?' '+r2.s:''),'legendary');
+  }
+  save();renderHabits();renderHeader();renderStats();
+}
+/* ── недельная сетка привычек (В3 + группы времени суток) ── */
+function weekDaysFrom(monStr){
+  var arr=[];
+  for(var i=0;i<7;i++){
+    var d=new Date(monStr+'T00:00:00');
+    d.setDate(d.getDate()+i);
+    arr.push(dstr(d));
+  }
+  return arr;
+}
+function weekLabelText(monStr){
+  var a=new Date(monStr+'T00:00:00'),b=new Date(a);
+  b.setDate(b.getDate()+6);
+  var f=function(d){return d.getDate()+' '+MONTHS[d.getMonth()].toLowerCase().slice(0,3);};
+  return a.getMonth()===b.getMonth()
+    ?a.getDate()+'–'+b.getDate()+' '+MONTHS[a.getMonth()].toLowerCase()+' '+b.getFullYear()
+    :f(a)+' – '+f(b)+' '+b.getFullYear();
+}
+function shiftWeek(d){
+  var base=state.ui.week||weekKey(today());
+  var x=new Date(base+'T00:00:00');
+  x.setDate(x.getDate()+7*d);
+  state.ui.week=dstr(x);
+  save();renderHabits();
+}
+function currentWeekBtn(){state.ui.week=weekKey(today());save();renderHabits();}
+function renderHabits(){
+  if(!byId('habitGrid'))return;
+  var mon=state.ui.week||weekKey(today());
+  var wl=byId('weekLabel');
+  if(wl)wl.textContent='Неделя: '+weekLabelText(mon);
+  var tds=today();
+  var days=weekDaysFrom(mon);
+  var box=byId('habitGrid');
+  if(!state.habits.length){
+    box.innerHTML='<div class="empty">Привычек пока нет — добавь первую ниже 👇</div>';
+    var ym0=state.ui.month||curMonth();
+    renderHabitStats(ym0,monthElapsedDays(ym0));
+    renderRitual();
+    setTodGrid();
+    return;
+  }
+  var head='<tr><th class="wnm">Привычка</th>'+days.map(function(ds){
+    var d=new Date(ds+'T00:00:00');
+    return '<th class="'+(ds===tds?'tdc':'')+'">'+d.getDate()+'<br>'+WD[(d.getDay()+6)%7]+'</th>';
+  }).join('')+'<th>%</th></tr>';
+  var body='';
+  var groups=[['am','🌅 Утро'],['pm','🌙 Вечер'],['day','🕐 Весь день']];
+  groups.forEach(function(gr){
+    var list=state.habits.filter(function(h){return (h.time||'day')===gr[0];});
+    if(!list.length)return;
+    body+='<tr class="wgrp"><td colspan="9">'+gr[1]+' · '+list.length+' шт.</td></tr>';
+    list.forEach(function(h){
+      var done=0,poss=0;
+      var cells=days.map(function(ds){
+        if(h.createdAt&&h.createdAt>ds)return '<td class="cell-lg fut"></td>';
+        var fut=ds>tds;
+        var ch=habitDone(h.id,ds);
+        if(!fut)poss++;
+        if(ch){done++;return '<td class="cell-lg on lk" title="Закрыто — история не переписывается">✅</td>';}
+        if(fut)return '<td class="cell-lg fut">⬜</td>';
+        return '<td class="cell-lg" title="Отметить за '+fmtDate(ds)+'" onclick="toggleHabit(\''+h.id+'\',\''+ds+'\',true)">⬜</td>';
+      }).join('');
+      body+='<tr><td class="hname"><button class="mini" title="Удалить привычку" onclick="delHabitBtn(this,\''+h.id+'\')">✕</button> '+esc(h.name)+'</td>'+cells+'<td class="wsum">'+(poss?Math.round(done/poss*100):0)+'%</td></tr>';
+    });
+  });
+  var dt=dayTotals(days);
+  body+='<tr class="wgrp"><td colspan="9">⚡ Итог за день</td></tr><tr><td class="hname">закрыто / всего</td>';
+  days.forEach(function(ds){
+    if(ds>tds){body+='<td class="cell-lg fut"></td>';return;}
+    var v=dt[''+parseInt(ds.slice(8,10))];
+    var cls=v.pct>=80?'ok':v.pct>=50?'mid':v.pct>0?'bad':'';
+    body+='<td class="cell-lg sumc '+cls+'">'+v.done+'/'+v.total+'<br>'+v.pct+'%</td>';
+  });
+  body+='<td class="wsum"></td></tr>';
+  box.innerHTML='<table class="wtable">'+head+body+'</table>';
+  var ym=state.ui.month||curMonth();
+  renderHabitStats(ym,monthElapsedDays(ym));
+  renderRitual();
+  setTodGrid();
+}
+function renderRitual(){
+  var card=byId('ritualCard');
+  if(!card)return;
+  if(state.ui.rituals===false){card.classList.add('hidden');return;}
+  var h=hourNow(),win=null,icon='';
+  if(h>=5&&h<12){win='am';icon='🌅';}
+  else if(h>=18&&h<23){win='pm';icon='🌙';}
+  var list=win?state.habits.filter(function(x){return (x.time||'day')===win;}):[];
+  if(!win||!list.length){card.classList.add('hidden');return;}
+  var done=0;
+  list.forEach(function(x){if(habitDone(x.id,today()))done++;});
+  if(done===list.length){card.classList.add('hidden');return;}
+  card.classList.remove('hidden');
+  byId('ritualTitle').textContent=icon+' '+(win==='am'?'Утренний ритуал':'Вечерний ритуал');
+  var rows=list.map(function(x){
+    var ch=habitDone(x.id,today());
+    return '<div class="q-row"><input type="checkbox" '+(ch?'checked disabled':'')+' onchange="toggleHabit(\''+x.id+'\',\''+today()+'\',this.checked)"><span class="q-txt">'+esc(x.name)+'</span></div>';
+  }).join('');
+  byId('ritualBody').innerHTML='<div class="q-row"><span class="q-cnt" style="width:auto">'+done+' из '+list.length+'</span></div>'+rows;
+}
+function toggleRituals(v){
+  state.ui.rituals=v;
+  save();renderHabits();
+  toast(v?'🌅 Ритуальные карточки включены':'Ритуальные карточки выключены — отмечай в недельной сетке');
+}
+function renderHabitStats(ym,elapsed){
+  var el=byId('habitStats');
+  if(!el)return;
+  if(!state.habits.length||!elapsed){
+    el.innerHTML='<div class="empty">Статистика появится, как только начнёшь отмечать дни 🔥</div>';
+    return;
+  }
+  var y=+ym.slice(0,4),m=+ym.slice(5,7);
+  var totalDone=monthCheckCount(ym),totalPoss=state.habits.length*elapsed;
+  var mpct=totalPoss?Math.round(totalDone/totalPoss*100):0;
+  var hbars=state.habits.map(function(h){
+    var done=0,poss=0;
+    for(var i=1;i<=elapsed;i++){
+      var ds=dstr(new Date(y,m-1,i));
+      if(h.createdAt&&h.createdAt>ds)continue;
+      poss++;
+      if(habitDone(h.id,ds))done++;
+    }
+    var pct=poss?Math.round(done/poss*100):0;
+    return '<div class="hb-row"><span class="hb-name" title="'+esc(h.name)+'">'+esc(h.name)+'</span><div class="hb-track"><div class="wk-fill" style="width:'+pct+'%"></div></div><span class="hb-pct">'+pct+'%</span></div>';
+  }).join('');
+  var firstWd=(new Date(y,m-1,1).getDay()+6)%7,n=daysInMonth(ym);
+  var weeks={};
+  for(var d=1;d<=n;d++){var wi=Math.floor((firstWd+d-1)/7);(weeks[wi]=weeks[wi]||[]).push(d);}
+  var wbars=Object.keys(weeks).map(function(wi){
+    var ds=weeks[wi],done=0,poss=0;
+    ds.forEach(function(d){
+      var ds2=dstr(new Date(y,m-1,d));
+      var past=(ym<curMonth())||(ym===curMonth()&&ds2<=today());
+      if(!past)return;
+      state.habits.forEach(function(h){
+        if(h.createdAt&&h.createdAt>ds2)return;
+        poss++;
+        if(habitDone(h.id,ds2))done++;
+      });
+    });
+    var pct=poss?Math.round(done/poss*100):0;
+    return '<div class="wk-row"><span class="wk-lbl">Нед. '+(+wi+1)+' ('+ds[0]+'–'+ds[ds.length-1]+')</span><div class="wk-track"><div class="wk-fill" style="width:'+pct+'%"></div></div><span class="wk-pct">'+pct+'%</span></div>';
+  }).join('');
+  el.innerHTML=
+    '<div><div class="donut-wrap">'+donutSvg(mpct)+'<div><div style="color:var(--muted);font-size:12px">Прогресс за месяц</div><div class="donut-num">'+mpct+'%</div><div style="font-size:12px;color:var(--muted)">'+totalDone+' из '+totalPoss+' отметок</div></div></div></div>'
+    +'<div><h3 class="cat-title" style="margin-top:0">По привычкам</h3>'+hbars+'</div>'
+    +'<div><h3 class="cat-title" style="margin-top:0">По неделям</h3>'+wbars+'</div>';
+}
+function donutSvg(pct){
+  var r=15.9155,c=2*Math.PI*r,off=c*(1-pct/100);
+  return '<svg viewBox="0 0 42 42" width="110" height="110" role="img"><circle cx="21" cy="21" r="'+r+'" fill="none" stroke="#1e293b" stroke-width="5"/><circle cx="21" cy="21" r="'+r+'" fill="none" stroke="#ffc93c" stroke-width="5" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" stroke-linecap="round" transform="rotate(-90 21 21)"/><text x="21" y="25" text-anchor="middle" fill="#e9eef8" font-size="9" font-weight="700">'+pct+'%</text></svg>';
+}
+
+/* ─────────── бюджет vs факт ─────────── */
+var BUDCATS=[];
+function addBudget(){
+  var c=byId('bCat').value.trim(),a=parseFloat(byId('bAmt').value);
+  if(!c||!(a>0)){toast('Нужны категория и сумма 🙂');return;}
+  state.budgets[c]=Math.round(a*100)/100;
+  byId('bCat').value='';byId('bAmt').value='';
+  save();renderMoney();
+  toast('Лимит задан 🎯');
+}
+function budInput(i,v){
+  var c=BUDCATS[i];
+  if(!c)return;
+  var a=parseFloat(v);
+  if(a>0)state.budgets[c]=Math.round(a*100)/100;else delete state.budgets[c];
+  save();renderMoney();
+}
+function renderBudgets(list){
+  var box=byId('budgetList');
+  if(!box)return;
+  var fact={};
+  list.forEach(function(e){if(e.type==='expense')fact[e.cat]=(fact[e.cat]||0)+e.amount;});
+  var seen={};
+  for(var k in state.budgets)seen[k]=1;
+  for(var k2 in fact)seen[k2]=1;
+  var names=Object.keys(seen).sort();
+  BUDCATS=names;
+  if(!names.length){
+    box.innerHTML='<div class="empty">Задай лимиты по категориям — и увидишь план против факта 🎯</div>';
+    byId('budChart').innerHTML='';
+    byId('pieChart').innerHTML='';
+    byId('pieLegend').innerHTML='';
+    return;
+  }
+  box.innerHTML=names.map(function(c,i){
+    var b=state.budgets[c]||0,f=fact[c]||0,over=b>0&&f>b;
+    var pct=b>0?Math.min(100,Math.round(f/b*100)):0;
+    var col=over?'#f87171':(b>0?'#4ade80':'#64748b');
+    var left=!b?'лимита нет':(over?('перелимит +'+fmtMoney(f-b)):fmtMoney(b-f)+' осталось');
+    return '<div class="bud-row"><span class="bud-cat">'+esc(c)+'</span>'
+      +'<input class="bud-input" type="number" min="0" placeholder="лимит, ₽" value="'+(state.budgets[c]||'')+'" onchange="budInput('+i+',this.value)" title="Лимит на месяц">'
+      +'<div class="bud-track"><div class="bud-fill" style="width:'+pct+'%;background:'+col+'"></div></div>'
+      +'<span class="bud-amt">'+fmtMoney(f)+'</span>'
+      +'<span class="bud-left">'+left+'</span></div>';
+  }).join('');
+  var bn=names.filter(function(c){return state.budgets[c]>0;});
+  var chart=byId('budChart');
+  if(bn.length){
+    var maxv=Math.max.apply(null,bn.map(function(c){return Math.max(state.budgets[c],fact[c]||0);}));
+    var totB=bn.reduce(function(a,c){return a+state.budgets[c];},0);
+    var totF=bn.reduce(function(a,c){return a+(fact[c]||0);},0);
+    chart.innerHTML='<h3 class="cat-title">План (серая) vs Факт (цветная)</h3>'
+      +bn.map(function(c){
+        var b=state.budgets[c],f=fact[c]||0;
+        return '<div class="wk-row"><span class="wk-lbl" style="width:110px">'+esc(c)+'</span>'
+          +'<div class="wk-track" style="height:17px;background:transparent;border:none;position:relative">'
+          +'<div style="position:absolute;left:0;top:1px;height:6px;width:'+Math.max(2,Math.round(b/maxv*100))+'%;background:#475569;border-radius:999px"></div>'
+          +'<div style="position:absolute;left:0;top:9px;height:6px;width:'+Math.max(2,Math.round(f/maxv*100))+'%;background:'+(f>b?'#f87171':'#4ade80')+';border-radius:999px"></div></div>'
+          +'<span class="wk-pct">'+fmtMoney(f)+'</span></div>';
+      }).join('')
+      +'<div style="font-size:12px;color:var(--muted);margin-top:6px">План: <b style="color:var(--text)">'+fmtMoney(totB)+'</b> · Факт: <b style="color:var(--text)">'+fmtMoney(totF)+'</b></div>';
+  }else chart.innerHTML='';
+  var pc=Object.keys(fact).map(function(k){return[k,fact[k]];}).sort(function(a,b){return b[1]-a[1];});
+  var tot=pc.reduce(function(a,x){return a+x[1];},0);
+  var pie=byId('pieChart'),leg=byId('pieLegend');
+  if(tot>0){
+    var r=15.9155,circ=2*Math.PI*r,acc=0,segs='';
+    pc.forEach(function(p,i){
+      var frac=p[1]/tot,col=PALETTE[i%PALETTE.length];
+      var len=Math.max(0.15,frac*circ-0.5);
+      segs+='<circle cx="21" cy="21" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="6" stroke-dasharray="'+len+' '+circ+'" transform="rotate('+(-90+360*acc)+' 21 21)"/>';
+      acc+=frac;
+    });
+    pie.innerHTML='<svg viewBox="0 0 42 42" width="130" height="130"><circle cx="21" cy="21" r="'+r+'" fill="none" stroke="#1e293b" stroke-width="6"/>'+segs
+      +'<text x="21" y="25" text-anchor="middle" fill="#e9eef8" font-size="8" font-weight="700">'+fmtMoney(tot).replace(' ₽','₽')+'</text></svg>';
+    leg.innerHTML='<div style="font-weight:700;color:var(--text);margin-bottom:4px">Фактические расходы</div>'
+      +pc.map(function(p,i){
+        return '<div><span style="color:'+PALETTE[i%PALETTE.length]+'">■</span> '+esc(p[0])+' — <b>'+Math.round(p[1]/tot*100)+'%</b> ('+fmtMoney(p[1])+')</div>';
+      }).join('');
+  }else{pie.innerHTML='';leg.innerHTML='';}
+}
+
+/* ─────────── недельные привычки ─────────── */
+var WSUGG=['🧹 Большая уборка','🗓️ Планирование недели','💸 Свести бюджет','📞 Звонок близким','🛠️ Разобрать дела'];
+function weekKey(ds){
+  var d=new Date(ds+'T00:00:00');
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  return dstr(d);
+}
+function lastWeeks(n){
+  var arr=[],d=new Date();
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  for(var i=n-1;i>=0;i--){var x=new Date(d);x.setDate(x.getDate()-7*i);arr.push(dstr(x));}
+  return arr;
+}
+function setWeekSugg(){
+  var el=byId('weekSugg');
+  if(el)el.innerHTML=WSUGG.map(function(s){return '<button onclick="addWeekly(\''+s+'\')">'+esc(s)+'</button>';}).join('');
+}
+function addWeeklyFromInput(){addWeekly(byId('wName').value);}
+function addWeekly(name){
+  name=(name||'').trim();
+  if(!name)return;
+  state.weeklies.push({id:uid(),name:name,createdAt:today()});
+  byId('wName').value='';
+  save();renderWeeklies();
+  toast('Недельная привычка добавлена 📅');
+}
+function delWeeklyBtn(btn,wid){
+  armedDelete(btn,function(){
+    state.weeklies=state.weeklies.filter(function(w){return w.id!==wid;});
+    markDeleted('weekly',wid);
+    for(var k in state.wchecks)if(k.indexOf(wid+'|')===0)delete state.wchecks[k];
+    save();renderWeeklies();
+    toast('Удалено 🗑');
+  });
+}
+function toggleWeekly(wid,wk,checked){
+  var key=wid+'|'+wk;
+  if(checked){
+    state.wchecks[key]=1;
+    var r=award(15,'Недельная привычка');
+    if(!r.lvl)toast('⚡ +15 XP · недельная привычка'+(r.s?' '+r.s:''),r.c);
+  }else{
+    delete state.wchecks[key];
+    toast('Отметка снята 🙂');
+  }
+  save();renderWeeklies();renderHeader();renderStats();
+}
+function renderWeeklies(){
+  var el=byId('weeklyGrid');
+  if(!el)return;
+  if(!state.weeklies.length){
+    el.innerHTML='<div class="empty">Недельных привычек нет — добавь то, что делаешь раз в неделю 👇</div>';
+    return;
+  }
+  var wks=lastWeeks(5),cur=weekKey(today());
+  var head='<tr><th class="wname">Привычка</th>'+wks.map(function(w){
+    var dt=new Date(w+'T00:00:00');
+    return '<th class="wk-head '+(w===cur?'wcol cur':'')+'">'+dt.getDate()+'.'+String(dt.getMonth()+1).padStart(2,'0')+'</th>';
+  }).join('')+'<th class="wk-head">%</th></tr>';
+  var rows=state.weeklies.map(function(h){
+    var done=0;
+    var cells=wks.map(function(w){
+      var ch=!!state.wchecks[h.id+'|'+w];
+      if(ch)done++;
+      return '<td class="'+(w===cur?'wcol cur':'')+'"><input type="checkbox" '+(ch?'checked':'')+' onchange="toggleWeekly(\''+h.id+'\',\''+w+'\',this.checked)"></td>';
+    }).join('');
+    return '<tr><td class="wname"><button class="mini" title="Удалить" onclick="delWeeklyBtn(this,\''+h.id+'\')">✕</button> '+esc(h.name)+'</td>'+cells+'<td><b>'+Math.round(done/wks.length*100)+'%</b></td></tr>';
+  }).join('');
+  el.innerHTML='<table class="wgrid">'+head+rows+'</table>';
+}
+
+/* ─────────── дневник ─────────── */
+function saveDiary(){
+  var t=byId('dText').value.trim();
+  if(!t){toast('Напиши хоть что-нибудь 🙂');return;}
+  var mR=document.querySelector('input[name=mood]:checked');
+  var d=byId('dDate').value||today();
+  if(d>today()){toast('Будущее ещё не случилось 🙂');return;}
+  var first=!state.diary[d];
+  state.diary[d]={t:t,m:mR?mR.value:'🙂'};
+  byId('dText').value='';byId('dDate').value=today();
+  if(first&&d===today()){
+    var r=award(10,'Запись в дневнике');
+    if(!r.lvl)toast('📖 Записано! +10 XP'+(r.s?' '+r.s:''),r.c);
+  }else toast(first?'📖 Запись задним числом — сохранено':'📖 Обновлено');
+  save();renderDiary();renderHeader();renderStats();
+}
+function renderDiary(){
+  var el=byId('diaryList');
+  if(!el)return;
+  var keys=Object.keys(state.diary).sort().reverse().slice(0,14);
+  el.innerHTML=keys.length?keys.map(function(k){
+    var e=state.diary[k];
+    return '<div class="diary-card '+(k===today()?'dc-today':'')+'">'
+      +'<span class="dc-mood">'+(e.m||'🙂')+'</span>'
+      +'<div class="dc-main"><div class="dc-text">'+esc(e.t)+'</div><div class="dc-date">'+fmtDate(k)+(k===today()?' · сегодня':'')+'</div></div>'
+      +'</div>';
+  }).join(''):'<div class="empty">Пока пусто. Вечером напиши одной строкой — как прошёл день 🌙</div>';
+}
+
+/* ─────────── регулярные платежи ─────────── */
+function addRegular(){
+  var n=byId('rName').value.trim(),a=parseFloat(byId('rAmt').value),c=byId('rCat').value.trim()||'Подписки',d=parseInt(byId('rDay').value,10)||1;
+  if(!n||!(a>0)){toast('Нужно название и сумма 🙂');return;}
+  state.regulars.push({id:uid(),name:n,amount:Math.round(a*100)/100,cat:c,day:Math.min(31,Math.max(1,d))});
+  byId('rName').value='';byId('rAmt').value='';byId('rDay').value='';
+  save();renderRegulars();
+  toast('Регулярный платёж добавлен 🔄');
+}
+function delRegularBtn(btn,rid){
+  armedDelete(btn,function(){
+    state.regulars=state.regulars.filter(function(r){return r.id!==rid;});
+    markDeleted('regular',rid);
+    save();renderRegulars();
+    toast('Удалено 🗑');
+  });
+}
+function payRegular(rid){
+  var r=state.regulars.find(function(x){return x.id===rid;});
+  if(!r)return;
+  var ym=state.ui.month||curMonth();
+  var dd=Math.min(r.day,daysInMonth(ym));
+  state.entries.push({id:uid(),type:'expense',amount:r.amount,cat:r.cat,note:r.name+' — регулярный',date:ym+'-'+String(dd).padStart(2,'0'),createdAt:Date.now(),regId:r.id});
+  state.ui.month=ym;
+  var res=award(5,'Регулярный платёж');
+  save();renderMoney();renderHeader();renderStats();
+  if(!res.lvl)toast('⚡ +5 XP · '+r.name+' внесён'+(res.s?' '+res.s:''),res.c);
+}
+function renderRegulars(){
+  var el=byId('regList');
+  if(!el)return;
+  if(!state.regulars.length){
+    el.innerHTML='<div class="empty">Подписок нет. Добавь аренду, интернет, музыку — как в таблице из видео 👇</div>';
+    return;
+  }
+  var ym=state.ui.month||curMonth();
+  var planned=state.regulars.reduce(function(a,r){return a+r.amount;},0),paid=0;
+  var rows=state.regulars.map(function(r){
+    var isPaid=state.entries.some(function(e){return e.regId===r.id&&(e.date||'').slice(0,7)===ym;});
+    if(isPaid)paid+=r.amount;
+    return '<div class="reg-card"><div class="rc-main">'
+      +'<div class="rc-name">'+esc(r.name)+'</div>'
+      +'<div class="rc-meta">'+r.day+'-е число · '+esc(r.cat)+' · 🔔 напомним '+r.day+'-го в 10:00</div>'
+      +'</div>'
+      +'<span class="rc-amt">'+fmtMoney(r.amount)+'</span>'
+      +(isPaid?'<span class="reg-paid">✅ внесён</span>':'<button class="btn sm" onclick="payRegular(\''+r.id+'\')">Внести</button>')
+      +'<button class="mini" title="Удалить" onclick="delRegularBtn(this,\''+r.id+'\')">✕</button></div>';
+  }).join('');
+  el.innerHTML=rows+'<div class="hint">План: <b style="color:var(--text)">'+fmtMoney(planned)+'</b> · внесено: <b style="color:var(--text)">'+fmtMoney(paid)+'</b></div>';
+}
+
+/* ─────────── тепловая карта года ─────────── */
+function renderHeatmap(){
+  var el=byId('heatGrid');
+  if(!el)return;
+  var m={};
+  state.log.forEach(function(l){if(l.xp>0)m[l.d]=(m[l.d]||0)+l.xp;});
+  var end=new Date();end.setHours(0,0,0,0);
+  var start=new Date(end);start.setDate(start.getDate()-364);
+  start.setDate(start.getDate()-((start.getDay()+6)%7));
+  var total=0,active=0,cells='',d=new Date(start),nDays=0;
+  while(d<=end){
+    for(var r=0;r<7;r++){
+      var cur=new Date(d);
+      if(cur>end){cells+='<i class="hc blank"></i>';}
+      else{
+        var k=dstr(cur),xp=m[k]||0;
+        if(xp>0){total+=xp;active++;}
+        nDays++;
+        var lv=xp===0?0:xp<20?1:xp<50?2:xp<100?3:4;
+        cells+='<i class="hc l'+lv+'" title="'+fmtDate(k)+' · '+xp+' XP"></i>';
+      }
+      d.setDate(d.getDate()+1);
+    }
+  }
+  el.innerHTML=cells;
+  var st=byId('heatStats');
+  if(st)st.textContent='За год: '+total+' XP · активных дней: '+active+' из '+nDays;
+}
+
+/* ─────────── PNG-отчёт за месяц ─────────── */
+function downloadReport(){
+  try{
+    var ym=state.ui.month||curMonth(),y=+ym.slice(0,4),mo=+ym.slice(5,7);
+    var list=state.entries.filter(function(e){return (e.date||'').slice(0,7)===ym;});
+    var inc=list.filter(function(e){return e.type==='income';}).reduce(function(a,e){return a+e.amount;},0);
+    var exp=list.filter(function(e){return e.type==='expense';}).reduce(function(a,e){return a+e.amount;},0);
+    var cv=document.createElement('canvas');cv.width=1000;cv.height=1400;
+    var g=cv.getContext('2d');
+    function rr(tx,ty,w,h,r){g.beginPath();g.moveTo(tx+r,ty);g.arcTo(tx+w,ty,tx+w,ty+h,r);g.arcTo(tx+w,ty+h,tx,ty+h,r);g.arcTo(tx,ty+h,tx,ty,r);g.arcTo(tx,ty,tx+w,ty,r);g.closePath();}
+    function txt(s,tx,ty,size,col,bold){g.fillStyle=col;g.font=(bold?'700 ':'400 ')+size+'px \'Segoe UI\',Arial,sans-serif';g.fillText(s,tx,ty);}
+    function bar(tx,ty,w,h,pct,col){var rd=Math.min(7,h/2,w/2);g.fillStyle='#1a2334';rr(tx,ty,w,h,rd);g.fill();g.fillStyle=col;rr(tx,ty,Math.max(4,w*Math.min(1,pct)),h,rd);g.fill();}
+    g.fillStyle='#0b0e15';g.fillRect(0,0,1000,1400);
+    g.fillStyle='#7c3aed';g.fillRect(0,0,1000,10);
+    txt(MONTHS[mo-1].toUpperCase()+' '+y,50,120,58,'#ffc93c',true);
+    txt('Жизнь: Игра — отчёт за месяц',50,165,24,'#93a0b8');
+    txt('💰 ДЕНЬГИ',50,260,30,'#e9eef8',true);
+    txt('Доходы',50,330,24,'#4ade80',true);txt(fmtMoney(inc),270,330,24,'#e9eef8');
+    txt('Расходы',50,375,24,'#f87171',true);txt(fmtMoney(exp),270,375,24,'#e9eef8');
+    txt('Баланс',50,420,24,'#ffc93c',true);txt(fmtMoney(inc-exp),270,420,24,'#e9eef8');
+    var elapsed=monthElapsedDays(ym);
+    txt('🔥 ПРИВЫЧКИ',50,510,30,'#e9eef8',true);
+    if(!state.habits.length||!elapsed){txt('нет данных за месяц',50,555,20,'#93a0b8');}
+    else{
+      var rowsH=state.habits.map(function(h){
+        var done=0;
+        for(var i=1;i<=elapsed;i++)if(habitDone(h.id,dstr(new Date(y,mo-1,i))))done++;
+        return[h,done/elapsed];
+      }).sort(function(a,b){return b[1]-a[1];}).slice(0,6);
+      rowsH.forEach(function(rw,i){
+        var ty=560+i*52;
+        txt(rw[0].name.slice(0,32),50,ty+17,19,'#e9eef8');
+        bar(430,ty,420,20,rw[1],'#2f9e44');
+        txt(Math.round(rw[1]*100)+'%',880,ty+17,19,'#93a0b8');
+      });
+    }
+    var yBase=910;
+    txt('🎯 ЦЕЛИ',50,yBase,30,'#e9eef8',true);
+    var act=sortGoals(state.goals.filter(function(gg){return !gg.doneAt;})).slice(0,5);
+    if(!act.length)txt('все выполнены — новая игра? 😏',50,yBase+45,20,'#93a0b8');
+    else act.forEach(function(gg,i){
+      var T=TYPES[gg.type]||TYPES.task,p=goalProgress(gg),ty=yBase+50+i*52;
+      txt(T.icon+' '+gg.title.slice(0,34),50,ty+17,19,'#e9eef8');
+      bar(430,ty,420,20,p.pct/100,T.color);
+      txt(p.pct+'%',880,ty+17,19,'#93a0b8');
+    });
+    var lv=levelInfo(state.player.xp);
+    txt('⚡ ИТОГИ',50,1210,30,'#e9eef8',true);
+    txt('Уровень '+lv.level+' ('+rankName(lv.level)+')',50,1262,21,'#e9eef8');
+    txt('XP: '+state.player.xp,360,1262,21,'#e9eef8');
+    txt('Серия: '+streak()+' дн.',580,1262,21,'#e9eef8');
+    txt('Целей выполнено: '+state.goals.filter(function(gg){return gg.doneAt;}).length,50,1306,21,'#e9eef8');
+    txt('Записей в дневнике: '+Object.keys(state.diary).filter(function(k){return k.slice(0,7)===ym;}).length,360,1306,21,'#e9eef8');
+    txt('Жизнь: Игра · '+fmtDate(today()),50,1370,17,'#5b6a85');
+    var dataUrl=cv.toDataURL('image/png');
+    var fname='life-rpg-report-'+ym+'.png';
+    if(window.pywebview&&window.pywebview.api&&window.pywebview.api.save_report){
+      window.pywebview.api.save_report(dataUrl,fname).then(function(path){
+        toast('📸 Отчёт сохранён: '+path,'rare');
+      },function(){toast('📸 Отчёт собран, но не сохранён 🤔');});
+    }else{
+      var a=document.createElement('a');
+      a.download=fname;
+      a.href=dataUrl;
+      a.click();
+      toast('📸 Отчёт скачан — ищи в папке «Загрузки» (Downloads)');
+    }
+  }catch(e){toast('Браузер не дал собрать картинку 🤔');}
+}
+
+/* ─────────── статистика ─────────── */
+function streak(){
+  var set={};
+  state.log.forEach(function(l){if(l.xp>0)set[l.d]=1;});
+  var d=new Date();
+  if(!set[dstr(d)])d.setDate(d.getDate()-1);
+  var n=0;
+  while(set[dstr(d)]){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function renderStats(){
+  var lv=levelInfo(state.player.xp);
+  var xpToday=state.log.filter(function(l){return l.d===today();}).reduce(function(a,l){return a+l.xp;},0);
+  var doneGoals=state.goals.filter(function(g){return g.doneAt;}).length;
+  var stepsDone=state.goals.reduce(function(a,g){return a+g.steps.filter(function(s){return s.done;}).length;},0);
+  var cells=[
+    ['⚡ Уровень',lv.level,''],
+    ['🎖️ Ранг',rankName(lv.level),'small'],
+    ['✨ Всего XP',state.player.xp,''],
+    ['🔥 Серия',streak()+' дн.',''],
+    ['🏆 Целей выполнено',doneGoals+' / '+state.goals.length,'small'],
+    ['✅ Шагов сделано',stepsDone,''],
+    ['🔥 Привычек за месяц',monthCheckCount(curMonth()),''],
+    ['💰 Финзаписей',state.entries.length,'']
+  ];
+  byId('statGrid').innerHTML=cells.map(function(c){
+    return '<div class="stat"><div class="lbl">'+c[0]+'</div><div class="val '+c[2]+'">'+c[1]+'</div></div>';
+  }).join('');
+  var days=[];
+  for(var i=6;i>=0;i--){
+    var dt=new Date();dt.setDate(dt.getDate()-i);
+    var key=dstr(dt);
+    var xp=state.log.filter(function(l){return l.d===key;}).reduce(function(a,l){return a+l.xp;},0);
+    days.push({key:key,label:dt.getDate()+'.'+String(dt.getMonth()+1).padStart(2,'0'),xp:xp});
+  }
+  var max=Math.max(1,Math.max.apply(null,days.map(function(d){return d.xp;})));
+  var td=today();
+  byId('chart7').innerHTML=days.map(function(d){
+    return '<div class="cbar '+(d.key===td?'today':'')+'" title="'+d.xp+' XP">'
+      +'<div class="bar" style="height:'+Math.max(3,Math.round(d.xp/max*70))+'px"></div>'
+      +'<div class="cl">'+d.label+'</div></div>';
+  }).join('');
+  var act=sortGoals(state.goals.filter(function(g){return !g.doneAt;}));
+  byId('goalProg').innerHTML=act.length?act.map(function(g){
+    var T=TYPES[g.type]||TYPES.task,p=goalProgress(g);
+    return '<div class="gp-row"><span>'+T.icon+'</span>'
+      +'<span class="gp-title" title="'+esc(g.title)+'">'+esc(g.title)+'</span>'
+      +'<div class="gp-track"><div class="prog-fill" style="width:'+p.pct+'%;background:'+T.color+'"></div></div>'
+      +'<span class="gp-pct">'+p.pct+'%</span></div>';
+  }).join(''):'<div class="empty">Активных целей нет — самое время добавить ⚡</div>';
+  var mm=curMonth();
+  var list=state.entries.filter(function(e){return (e.date||'').slice(0,7)===mm;});
+  var inc=list.filter(function(e){return e.type==='income';}).reduce(function(a,e){return a+e.amount;},0);
+  var exp=list.filter(function(e){return e.type==='expense';}).reduce(function(a,e){return a+e.amount;},0);
+  var bal=inc-exp;
+  byId('moneyMini').innerHTML=
+    '<div class="sum"><div class="lbl">📥 Доходы</div><div class="val income">'+fmtMoney(inc)+'</div></div>'
+    +'<div class="sum"><div class="lbl">📤 Расходы</div><div class="val expense">'+fmtMoney(exp)+'</div></div>'
+    +'<div class="sum"><div class="lbl">⚖️ Баланс</div><div class="val '+(bal>=0?'balance-pos':'balance-neg')+'">'+fmtMoney(bal)+'</div></div>';
+}
+
+/* ─────────── квесты дня и достижения ─────────── */
+function hw(n){return n===1?'привычку':(n<5?'привычки':'привычек');}
+function sw(n){return n===1?'шаг':(n<5?'шага':'шагов');}
+function buildQuestPool(){
+  var lvl=levelInfo(state.player.xp).level;
+  var hN=state.habits.length,cap=Math.max(1,hN||1);
+  var seen={},pool=[];
+  function add(k,t,xp,txt){
+    var key=k+'|'+t;
+    if(seen[key])return;
+    seen[key]=1;
+    pool.push({id:'q_'+k+'_'+t+'_'+xp,k:k,t:t,xp:xp,txt:txt});
+  }
+  add('habits',Math.min(2,cap),25,'Отметь '+Math.min(2,cap)+' '+hw(Math.min(2,cap)));
+  add('steps',1,25,'Закрой шаг по цели');
+  add('money',1,25,'Внеси запись в финансы');
+  if(lvl>=4)add('habits',Math.min(4,cap),40,'Отметь '+Math.min(4,cap)+' '+hw(Math.min(4,cap)));
+  if(lvl>=4)add('steps',2,40,'Закрой 2 '+sw(2)+' по целям');
+  if(lvl>=6)add('money',2,40,'Внеси 2 записи в финансы');
+  if(lvl>=8&&hN>=3)add('habits',cap,60,'🌟 Идеальный день: все '+cap+' '+hw(cap));
+  if(lvl>=8)add('steps',3,60,'Закрой 3 '+sw(3)+' по целям');
+  if(lvl>=12)add('money',3,60,'Внеси 3 записи в финансы');
+  return pool;
+}
+function ensureQuestDay(){
+  if(!state.questProg||state.questProg.date!==today()){
+    state.questProg={date:today(),habits:0,steps:0,money:0,done:{},list:buildQuestPool()};
+  }
+  if(!state.questProg.list||!state.questProg.list.length)state.questProg.list=buildQuestPool();
+}
+function todayQuests(){
+  ensureQuestDay();
+  return state.questProg.list;
+}
+function bumpQuest(k,n){
+  ensureQuestDay();
+  state.questProg[k]=(state.questProg[k]||0)+n;
+  (state.questProg.list||[]).forEach(function(q){
+    if(q.k===k&&!state.questProg.done[q.id]&&(state.questProg[k]||0)>=q.t){
+      state.questProg.done[q.id]=1;
+      var r=award(q.xp,'Ежедневный квест');
+      if(!r.lvl)toast('📜 Квест дня: '+q.txt+' — готово! +'+q.xp+' XP'+(r.s?' '+r.s:''),'rare');
+    }
+  });
+  renderQuests();
+}
+function renderQuests(){
+  var el=byId('questList');
+  if(!el)return;
+  ensureQuestDay();
+  el.innerHTML=todayQuests().map(function(q){
+    var cur=Math.min(state.questProg[q.k]||0,q.t),done=!!state.questProg.done[q.id];
+    return '<div class="q-row"><span class="q-ic">'+(done?'✅':'⬜')+'</span><span class="q-txt">'+q.txt+'</span><span class="q-track"><span class="q-fill" style="width:'+Math.round(cur/q.t*100)+'%"></span></span><span class="q-cnt">'+cur+'/'+q.t+'</span><span class="q-cnt" style="width:56px;color:'+(done?'var(--green)':'var(--gold)')+'">+'+q.xp+'</span></div>';
+  }).join('');
+}
+var ACHS=[
+  {id:'step1',ic:'👟',n:'Первый шаг',c:function(s){return s.log.some(function(l){return l.xp>0;});}},
+  {id:'xp100',ic:'💯',n:'100 XP',c:function(s){return s.player.xp>=100;}},
+  {id:'xp1000',ic:'🧠',n:'Тысячник',c:function(s){return s.player.xp>=1000;}},
+  {id:'lvl5',ic:'⭐',n:'Уровень 5',c:function(s){return levelInfo(s.player.xp).level>=5;}},
+  {id:'lvl10',ic:'🌠',n:'Уровень 10',c:function(s){return levelInfo(s.player.xp).level>=10;}},
+  {id:'dream',ic:'🌈',n:'Мечта выполнена',c:function(s){return s.goals.some(function(g){return g.type==='dream'&&g.doneAt;});}},
+  {id:'goals5',ic:'🎯',n:'Пять выполненных',c:function(s){return s.goals.filter(function(g){return g.doneAt;}).length>=5;}},
+  {id:'streak7',ic:'🔥',n:'Серия 7 дней',c:function(){return streak()>=7;}},
+  {id:'hab25',ic:'🧩',n:'25 привычек',c:function(s){return Object.keys(s.checks).length>=25;}},
+  {id:'hab100',ic:'🗝️',n:'100 привычек',c:function(s){return Object.keys(s.checks).length>=100;}},
+  {id:'fin10',ic:'🧾',n:'10 записей в учёте',c:function(s){return s.entries.length>=10;}},
+  {id:'fin50',ic:'🏦',n:'50 записей',c:function(s){return s.entries.length>=50;}},
+  {id:'owl',ic:'🦉',n:'???',h:1,c:function(s){return s.log.some(function(l){return l.xp>0&&new Date().getHours()<6;});}},
+  {id:'lark',ic:'🌅',n:'???',h:1,c:function(s){return s.log.some(function(l){var h=new Date().getHours();return l.xp>0&&h>=5&&h<8;});}},
+  {id:'perf3',ic:'🌟',n:'???',h:1,c:function(s){return Object.keys(s.dayBonus).length>=3;}}
+];
+function checkAchievements(){
+  ACHS.forEach(function(a){
+    if(!state.ach[a.id]){
+      var ok=false;
+      try{ok=a.c(state);}catch(e){}
+      if(ok){
+        state.ach[a.id]=today();
+        toast('🏅 Достижение'+(a.h?' 🤫':' — «'+a.n+'»')+'!','legendary');
+      }
+    }
+  });
+}
+function renderAchievements(){
+  var el=byId('achGrid');
+  if(!el)return;
+  el.innerHTML=ACHS.map(function(a){
+    var u=state.ach[a.id];
+    return '<div class="ach'+(u?'':' lock')+'" title="'+(u?'Получено: '+fmtDate(u):'Пока не открыто')+'">'
+      +'<div class="ic">'+(u?a.ic:'？')+'</div>'
+      +'<div class="nm">'+(u?esc(a.n):'Секрет')+'</div>'
+      +'<div class="dt">'+(u?fmtDate(u):'🔒')+'</div></div>';
+  }).join('');
+}
+
+/* ─────────── синхронизация через Яндекс Диск ─────────── */
+function stableStringify(v){
+  if(v===null||typeof v!=='object')return JSON.stringify(v);
+  if(Array.isArray(v))return '['+v.map(stableStringify).join(',')+']';
+  return '{'+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+':'+stableStringify(v[k]);}).join(',')+'}';
+}
+var SYNC={t:null,busy:false};
+var SYNC_PATH='/life-rpg-game/state.json';
+function syncCfg(){
+  try{return JSON.parse(localStorage.getItem('lifeRpgSync_v1')||'{}')||{};}
+  catch(e){return{};}
+}
+function syncSaveCfg(c){
+  try{localStorage.setItem('lifeRpgSync_v1',JSON.stringify(c));}catch(e){}
+}
+function syncStatus(txt){
+  var el=byId('syncStatus');
+  if(el)el.textContent='Статус: '+txt;
+}
+function syncSaveToken(){
+  var c=syncCfg();
+  c.token=byId('sToken').value.trim();
+  syncSaveCfg(c);
+  syncStatus(c.token?'токен сохранён':'токен не задан');
+  toast(c.token?'Токен сохранён ☁️':'Токен очищен');
+}
+function syncSavePath(){
+  var c=syncCfg();
+  var v=byId('sPath').value.trim();
+  if(v&&!/^\/[^\/]+(\/[^\/]+)*\.json$/.test(v)){toast('Путь должен быть вида /папка/state.json 🤔');return;}
+  c.path=v||null;
+  syncSaveCfg(c);
+  toast(v?'Путь сохранён: '+v:'Путь по умолчанию: /life-rpg-game/state.json');
+}
+function syncAutoToggle(v){
+  var c=syncCfg();
+  c.auto=v;
+  syncSaveCfg(c);
+  toast(v?'☁️ Автосинк включён':'☁️ Автосинк выключен');
+  if(v&&c.token)syncRun('auto');
+}
+function scheduleSync(){
+  var c=syncCfg();
+  SYNC.dirty=true;
+  if(!c.token||c.auto===false)return;
+  clearTimeout(SYNC.t);
+  SYNC.t=setTimeout(function(){syncRun('auto');},4000);
+}
+function startupSync(){
+  if(SYNC.started)return;
+  SYNC.started=true;
+  var c=syncCfg();
+  if(c.token&&c.auto!==false){
+    setTimeout(function(){syncRun('auto');},1500);
+    /* iOS-страховка: первый fetch у свежеустановленного PWA часто падает
+       «Load failed» — повторяем через 9 сек, если данные так и не улетели */
+    setTimeout(function(){if(SYNC.dirty&&!SYNC.busy)syncRun('auto');},9000);
+  }
+}
+function resetMarkerAt(o){
+  if(o&&o.tombstones){
+    for(var k in o.tombstones){
+      if(k.indexOf('reset|')===0)return o.tombstones[k].at||0;
+    }
+  }
+  return 0;
+}
+function mergeStates(a,b){
+  var A=normalize(a),B=normalize(b);
+  var newer=(B.updatedAt&&A.updatedAt&&B.updatedAt>A.updatedAt)?B:A;
+  var older=(newer===A)?B:A;
+  var out=newer;
+  var rA=resetMarkerAt(A),rB=resetMarkerAt(B);
+  if(rA&&(!B.updatedAt||B.updatedAt<rA))return A;
+  if(rB&&(!A.updatedAt||A.updatedAt<rB))return B;
+  var tomb={};
+  [newer.tombstones,older.tombstones].forEach(function(ts){
+    if(!ts||typeof ts!=='object')return;
+    for(var tk in ts){
+      var to=ts[tk];
+      if(!to)continue;
+      if(!tomb[tk]||((to.date||'')>=(tomb[tk].date||'')))tomb[tk]=to;
+    }
+  });
+  ['goals','entries','habits','weeklies','regulars'].forEach(function(k){
+    var pre=k.slice(0,-1)+'|';
+    var res=[],seen={};
+    newer[k].forEach(function(x){
+      if(tomb[pre+x.id]||seen[x.id])return;
+      seen[x.id]=1;res.push(x);
+    });
+    older[k].forEach(function(x){
+      if(tomb[pre+x.id]||seen[x.id])return;
+      seen[x.id]=1;res.push(x);
+    });
+    out[k]=res;
+  });
+  ['checks','wchecks','diary','dayBonus','milestones','ach','budgets'].forEach(function(k){
+    var m={};
+    for(var key in newer[k])if(!tomb[k+'|'+key])m[key]=newer[k][key];
+    for(var key2 in older[k])if(!tomb[k+'|'+key2]&&!(key2 in m))m[key2]=older[k][key2];
+    out[k]=m;
+  });
+  var seen={},merged=[];
+  newer.log.concat(older.log).forEach(function(l){
+    var key=l.d+'|'+l.xp+'|'+l.reason;
+    if(!seen[key]){seen[key]=1;merged.push(l);}
+  });
+  out.log=merged.slice(-2000);
+  out.player.xp=Math.max(A.player.xp,B.player.xp);
+  out.player.name=newer.player.name||A.player.name;
+  out.tombstones=tomb;
+  return out;
+}
+function markDeleted(kind,id,key){
+  if(!state.tombstones)state.tombstones={};
+  state.tombstones[kind+'|'+(key||id)]={date:today(),at:Date.now()};
+}
+function purgeTombstones(days){
+  var lim=dstr(new Date(Date.now()-(days||30)*86400000));
+  var t=state.tombstones||{};
+  var out={};
+  for(var k in t)if(t[k]&&t[k].date>=lim)out[k]=t[k];
+  state.tombstones=out;
+}
+function ydFetch(url,opts){
+  var c=syncCfg();
+  opts=opts||{};
+  opts.headers=Object.assign({Authorization:'OAuth '+(c.token||'')},opts.headers||{});
+  return fetch(url,opts);
+}
+async function syncRun(mode){
+  var c=syncCfg();
+  if(!c.token){toast('Сначала вставь и сохрани токен ☁️');return;}
+  if(SYNC.busy)return;
+  SYNC.busy=true;
+  syncStatus('синхронизация…');
+  var rawPath=c.path||SYNC_PATH;
+  var path=encodeURIComponent(rawPath);
+  try{
+    if(mode!=='push'){
+      var r=await ydFetch('https://cloud-api.yandex.net/v1/disk/resources/download?path='+path);
+      if(r.status===404){
+        if(mode!=='auto')toast('☁️ На Диске пока пусто — зальём текущие данные');
+      }else if(r.ok){
+        var j=await r.json();
+        var r2;
+        try{r2=await fetch(j.href);}catch(e){throw new Error('скачивание с '+((j.href||'').split('/')[2]||'сервера Диска')+': '+((e&&e.message)||e));}
+        if(!r2.ok)throw new Error('файл: HTTP '+r2.status);
+        var remote=JSON.parse(await r2.text());
+        if(remote&&remote.player){
+          var snap=function(o){var c=JSON.parse(JSON.stringify(o||{}));delete c.updatedAt;return stableStringify(c);};
+          var beforeSnap=snap(state);
+          state=mergeStates(state,remote);
+          purgeTombstones(30);
+          if(snap(state)!==beforeSnap){
+            saveQuiet();
+            renderAll();
+          }
+        }
+      }else{
+        var why=(r.status===401||r.status===403)?' (токен неверный или истёк — получи новый)':'';
+        throw new Error('HTTP '+r.status+why);
+      }
+    }
+    var parts=rawPath.split('/');
+    for(var i=2;i<parts.length;i++){
+      var sub='/'+parts.slice(1,i).join('/');
+      var crc=await ydFetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(sub),{method:'PUT'});
+      if(!crc.ok&&crc.status!==409&&crc.status!==201)throw new Error('HTTP '+crc.status+((crc.status===401||crc.status===403)?' (токен неверный или истёк — получи новый)':' (не удалось создать папку '+sub+')'));
+    }
+    var up=await ydFetch('https://cloud-api.yandex.net/v1/disk/resources/upload?path='+path+'&overwrite=true');
+    if(!up.ok){
+      var why=(up.status===401||up.status===403)?' (токен неверный или истёк — получи новый)':(up.status===409?' (папка назначения не создаётся)':'');
+      throw new Error('HTTP '+up.status+why);
+    }
+    var uj=await up.json();
+    var pr;
+    try{pr=await fetch(uj.href,{method:'PUT',body:JSON.stringify(state)});}catch(e){throw new Error('заливка на '+((uj.href||'').split('/')[2]||'сервер Диска')+': '+((e&&e.message)||e));}
+    if(!pr.ok)throw new Error('загрузка: HTTP '+pr.status);
+    SYNC.dirty=false;
+    SYNC.retries=0;
+    syncStatus('✅ синхронизировано в '+new Date().toLocaleTimeString('ru-RU'));
+    if(mode!=='auto')toast('☁️ Данные на Диске обновлены');
+  }catch(e){
+    var msg=(e&&e.message)||String(e);
+    var hint='';
+    if(/load failed|networkerror|не удалось загрузить|NetworkError/i.test(msg)){
+      hint=' · сеть недоступна с этого устройства: смахни приложение из фона и открой заново, проверь VPN и интернет';
+      setTimeout(function(){if(SYNC.dirty&&!SYNC.busy&&(SYNC.retries||0)<3){SYNC.retries=(SYNC.retries||0)+1;syncRun(mode);}},7000);
+    }
+    syncStatus('⚠️ '+msg+hint);
+    toast('⚠️ Синхронизация не удалась — детали в ⚙️');
+  }
+  SYNC.busy=false;
+}
+async function netTest(){
+  var st=byId('syncStatus');
+  if(!st)return;
+  st.textContent='📡 проверяю…';
+  var c=syncCfg();
+  var g=0,y=0,a=0,astat=0,aerr='',d=0,u=0;
+  try{var rf=await fetch('https://api.github.com/zen',{cache:'no-store'});if(rf.ok)g=1;}catch(e){}
+  try{await fetch('https://ya.ru/favicon.ico',{mode:'no-cors',cache:'no-store'});y=1;}catch(e){}
+  try{
+    var ra=await fetch('https://cloud-api.yandex.net/v1/disk',{headers:{Authorization:'OAuth '+(c.token||'')}});
+    astat=ra.status;if(ra.ok)a=1;else a=2;
+  }catch(e){a=0;aerr=(e&&e.message)||'';}
+  try{await fetch('https://downloader.disk.yandex.net/',{mode:'no-cors',cache:'no-store'});d=1;}catch(e){}
+  try{await fetch('https://uploader.disk.yandex.net/',{mode:'no-cors',cache:'no-store'});u=1;}catch(e){}
+  if(a===1&&d&&u)st.textContent='📡 Сеть OK · Токен OK · Диск полностью доступен — жми 🔄';
+  else if(a===1&&!d)st.textContent='📡 API жив, но сервер СКАЧИВАНИЯ Диска (downloader) не отвечает из твоей сети — попробуй сотовые данные вместо Wi-Fi или другую сеть; на роутере проверь IPv6';
+  else if(a===1&&!u)st.textContent='📡 API жив, но сервер ЗАЛИВКИ Диска (uploader) не отвечает из твоей сети — синк будет падать. Попробуй сотовые данные вместо Wi-Fi (игра откроется из кэша), включи IPv6 на роутере или используй другую Wi-Fi сеть';
+  else if(a===2&&astat===401)st.textContent='📡 Сеть OK · Токен неверный или истёк — получи новый (ссылка в SYNC-IPHONE.md)';
+  else if(a===2)st.textContent='📡 Сеть OK · API Диска ответил HTTP '+astat+' — жми 🔄 ещё раз';
+  else if(y===1&&g===1)st.textContent='📡 Яндекс открывается, но API не отвечает ('+aerr+') — жми ⟳ Перезапуск (или смахни игру из фона) и попробуй снова; помогает переключение Wi-Fi↔сотовые данные';
+  else if(y===0&&g===1)st.textContent='📡 Зарубежные сайты открываются, российские — нет (DNS или фильтрация): попробуй сотовые данные вместо Wi-Fi или смени DNS Wi-Fi-сети на 1.1.1.1';
+  else st.textContent='📡 Сеть недоступна ('+aerr+') — жми ⟳ Перезапуск, проверь интернет (Wi-Fi/сотовые данные)';
+}
+
+/* ─────────── стартовый набор под цели ─────────── */
+function starterPack(btn){
+  var pack=[
+    ['🏋️ Тренировка утром','am'],['⏰ Подъём по будильнику','am'],['🚿 Холодный душ','am'],
+    ['💧 3л воды',''],
+    ['🥗 Питание по плану','pm'],['🚫 Без сахара и фастфуда','pm'],['😴 Отбой до 23:00','pm']
+  ];
+  var added=0;
+  pack.forEach(function(p){
+    if(!state.habits.some(function(h){return h.name===p[0];})){
+      state.habits.push({id:uid(),name:p[0],createdAt:today(),time:p[1]});
+      added++;
+    }
+  });
+  if(!state.weeklies.some(function(w){return w.name==='🛒 Продукты по списку';})){
+    state.weeklies.push({id:uid(),name:'🛒 Продукты по списку',createdAt:today()});
+    added++;
+  }
+  if(!state.goals.some(function(g){return g.title==='Войти в режим за 30 дней';})){
+    state.goals.push({
+      id:uid(),title:'Войти в режим за 30 дней',type:'goal',
+      deadline:(function(){var d=new Date();d.setDate(d.getDate()+30);return dstr(d);})(),
+      createdAt:today(),doneAt:null,
+      steps:[
+        {id:uid(),text:'Составить меню и список продуктов на неделю',done:false,doneAt:null},
+        {id:uid(),text:'3 тренировки за первую неделю',done:false,doneAt:null},
+        {id:uid(),text:'Ложиться до 23:00 — 7 дней подряд',done:false,doneAt:null},
+        {id:uid(),text:'Свести бюджет месяца в финансах',done:false,doneAt:null}
+      ]
+    });
+    added++;
+  }
+  if(state.budgets['Еда']===undefined){state.budgets['Еда']=12000;added++;}
+  save();renderAll();renderReminders();pushSchedule();
+  toast(added?'🎯 Набор установлен: '+added+' шт. — погнали!':'🎯 Набор уже стоит — ты готов!');
+}
+
+/* ─────────── напоминания по привычкам ─────────── */
+function renderReminders(){
+  var el=byId('remList');
+  if(!el)return;
+  if(!state.habits.length){
+    el.innerHTML='<div class="empty">Сначала добавь привычки — потом назначь им время ⏰</div>';
+    return;
+  }
+  el.innerHTML=state.habits.map(function(h){
+    return '<div class="reg-row"><span class="reg-name">'+esc(h.name)+'</span>'
+      +'<input type="time" value="'+(h.remind||'')+'" onchange="setHabitRemind(\''+h.id+'\',this.value)" style="max-width:130px">'
+      +(h.remind?'<span class="reg-paid">🔔 в '+h.remind+'</span>':'<span class="reg-day">без напоминания</span>')+'</div>';
+  }).join('');
+}
+function setHabitRemind(id,v){
+  var h=state.habits.find(function(x){return x.id===id;});
+  if(!h)return;
+  h.remind=v||null;
+  save();renderReminders();pushSchedule();
+  toast(v?'🔔 Буду напоминать в '+v:'Напоминание убрано');
+}
+function schedulePayload(){
+  var items=state.habits.filter(function(h){return h.remind;})
+    .map(function(h){return{name:h.name,time:h.remind};});
+  state.regulars.forEach(function(r){
+    items.push({name:'💳 Платёж сегодня: '+r.name+' ('+fmtMoney(r.amount)+')',time:'10:00'});
+  });
+  return items;
+}
+function pushSchedule(){
+  try{
+    if(window.pywebview&&window.pywebview.api&&window.pywebview.api.save_schedule){
+      window.pywebview.api.save_schedule(JSON.stringify({updated:Date.now(),items:schedulePayload()}));
+    }
+  }catch(e){}
+}
+function testNotifyBtn(){
+  try{
+    if(window.pywebview&&window.pywebview.api&&window.pywebview.api.test_notify){
+      window.pywebview.api.test_notify().then(function(r){
+        if(r&&r.ok)toast('🔔 Тест-уведомление отправлено! Если окна нет — Параметры Windows → Система → Уведомления, и отключи «Не беспокоить»','rare');
+        else toast('⚠️ Windows не принял уведомление: '+((r&&r.err)||'подробности в notify.log'),'rare');
+      });
+    }else{
+      toast('Тест работает только в exe — браузер не умеет системные уведомления');
+    }
+  }catch(e){toast('⚠️ '+e.message);}
+}
+window.addEventListener('pywebviewready',function(){restoreFromPy();pushSchedule();pushStateToPy();startupSync();});
+/* iPhone/iOS: при уходе из приложения (кнопка «Домой», блокировка) —
+   мгновенно доливаем несохранённое на Диск, не дожидаясь 4-секундного дебаунса. */
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)return;
+  if(SYNC.dirty){var c=syncCfg();if(c.token&&c.auto!==false){clearTimeout(SYNC.t);syncRun('auto');}}
+});
+window.addEventListener('pagehide',function(){
+  if(SYNC.dirty){var c=syncCfg();if(c.token&&c.auto!==false){clearTimeout(SYNC.t);syncRun('auto');}}
+});
+
+/* ─────────── шапка, настройки, экспорт ─────────── */
+function petEmoji(){
+  var l=levelInfo(state.player.xp).level;
+  return l>=16?'🐉':l>=12?'🐺':l>=8?'🦊':l>=5?'🐥':l>=3?'🐣':'🥚';
+}
+function renderHeader(){
+  var lv=levelInfo(state.player.xp);
+  byId('playerName').textContent=state.player.name;
+  var hasToday=state.log.some(function(l){return l.xp>0&&l.d===today();});
+  var atRisk=streak()>0&&!hasToday;
+  byId('playerRank').innerHTML='Ур. '+lv.level+' · '+rankName(lv.level)+(atRisk?' · <span class="atrisk">🔥 под угрозой!</span>':'');
+  byId('xpFill').style.width=Math.round(lv.rem/lv.need*100)+'%';
+  byId('xpText').textContent='до ур. '+(lv.level+1)+' осталось '+(lv.need-lv.rem)+' XP · всего '+state.player.xp;
+  var pet=byId('pet');
+  if(pet){
+    pet.textContent=petEmoji();
+    pet.classList.toggle('sleep',!hasToday);
+  }
+}
+function editName(){
+  var el=byId('playerName');
+  if(!el)return;
+  var cur=state.player.name;
+  var inp=document.createElement('input');
+  inp.value=cur;inp.maxLength=24;
+  inp.style.cssText='background:var(--panel2);border:1px solid #7c3aed;border-radius:8px;padding:4px 8px;font-size:15px;color:var(--text);width:180px;font-weight:700';
+  el.replaceWith(inp);inp.focus();inp.select();
+  var done=function(){
+    state.player.name=inp.value.trim()||cur;
+    var span=document.createElement('div');
+    span.className='pname';span.id='playerName';span.title='Нажми, чтобы изменить имя';span.onclick=editName;
+    span.textContent=state.player.name;
+    inp.replaceWith(span);
+    save();renderHeader();
+  };
+  inp.addEventListener('blur',done);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')inp.blur();});
+}
+function saveName(){
+  var v=byId('pName').value.trim();
+  state.player.name=v||'Игрок';
+  save();renderHeader();
+  toast('Имя героя обновлено 🧙');
+}
+function renderSettings(){
+  byId('pName').value=state.player.name;
+  var sc=byId('sndToggle');
+  if(sc)sc.checked=state.ui.sound!==false;
+  var rt=byId('ritToggle');
+  if(rt)rt.checked=state.ui.rituals!==false;
+  var c=syncCfg();
+  var st=byId('sToken');
+  if(st)st.value=c.token||'';
+  var sp=byId('sPath');
+  if(sp)sp.value=c.path||'';
+  var sa=byId('sAuto');
+  if(sa)sa.checked=!!c.token&&c.auto!==false;
+  syncStatus(c.token?(c.auto!==false?'автосинк включён':'автосинк выключен'):'токен не задан — см. SYNC-IPHONE.md');
+}
+function toggleSound(v){state.ui.sound=v;save();renderSettings();toast(v?'🔊 Звук включён':'🔇 Звук выключен');}
+function exportJson(){
+  byId('exportArea').value=JSON.stringify(state,null,2);
+  toast('JSON собран — скопируй его 💾');
+}
+function copyJson(){
+  var ta=byId('exportArea');
+  if(!ta.value)exportJson();
+  ta.focus();ta.select();
+  var ok=false;
+  try{ok=document.execCommand('copy');}catch(e){}
+  if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){toast('Скопировано ✅');},function(){toast('Скопируй вручную: Ctrl+C');});
+    return;
+  }
+  toast(ok?'Скопировано ✅':'Скопируй вручную: Ctrl+C');
+}
+function importJson(){
+  try{
+    var obj=JSON.parse(byId('importArea').value);
+    if(!obj||typeof obj!=='object'||!obj.player)throw new Error('bad');
+    state=normalize(obj);
+    save();renderAll();
+    toast('Данные импортированы ✅');
+  }catch(e){toast('Не получилось прочитать JSON 🤔');}
+}
+function resetAll(btn){
+  armedDelete(btn,function(){
+    var keepSync=null;
+    try{keepSync=JSON.parse(localStorage.getItem('lifeRpgSync_v1')||'null');}catch(e){}
+    var old=state;
+    state=defaultState();
+    state.tombstones={};
+    ['goals','entries','habits','weeklies','regulars'].forEach(function(k){
+      (old[k]||[]).forEach(function(x){markDeleted(k.slice(0,-1),x.id);});
+    });
+    ['checks','wchecks','diary','dayBonus','milestones','ach','budgets'].forEach(function(k){
+      for(var key in (old[k]||{}))markDeleted(k,null,key);
+    });
+    state.tombstones['reset|'+Date.now()]={date:today(),at:Date.now()};
+    state.updatedAt=Date.now();
+    saveQuiet();
+    pushStateToPy();
+    if(keepSync&&keepSync.token)syncRun('push');
+    renderAll();
+    byId('storageNote').classList.add('hidden');
+    toast('🎮 Новая игра! Пустая база улетела на Диск — старый прогресс затёрт');
+  },'СТЕРЕТЬ ВСЁ И НА ДИСКЕ?');
+}
+
+/* ─────────── демо ─────────── */
+function fillDemo(){
+  function D(off){var d=new Date();d.setDate(d.getDate()-off);return dstr(d);}
+  function DIN(off){var d=new Date();d.setDate(d.getDate()+off);return dstr(d);}
+  var pm=new Date();pm.setMonth(pm.getMonth()-1);
+  function pd(day){return dstr(new Date(pm.getFullYear(),pm.getMonth(),day));}
+  var ym=curMonth();
+  function S(text,done,at){return{id:uid(),text:text,done:!!done,doneAt:done?at:null};}
+  function E(type,amount,cat,note,date){return{id:uid(),type:type,amount:amount,cat:cat,note:note,date:date,createdAt:Date.now()};}
+  var dh=[].concat(SUGGS.am,SUGGS.day,SUGGS.pm).slice(0,6).map(function(p){return{id:uid(),name:p[0],createdAt:D(20),time:p[1]};});
+  var dch={};
+  var dnum=+today().slice(8,10),yy=+ym.slice(0,4),m2=+ym.slice(5,7);
+  dh.forEach(function(h,hi){for(var d=1;d<dnum;d++){if((d*3+hi*5)%10<8)dch[h.id+'|'+dstr(new Date(yy,m2-1,d))]=1;}});
+  var dw=[{id:uid(),name:'🧹 Большая уборка',createdAt:D(30)},{id:uid(),name:'🗓️ Планирование недели',createdAt:D(30)}];
+  var dwk={};
+  lastWeeks(5).forEach(function(w,i){if(i<3)dwk[dw[0].id+'|'+w]=1;if(i<2)dwk[dw[1].id+'|'+w]=1;});
+  var ddi={};
+  [[0,'Сделал больше, чем планировал — комбо!','🔥'],[1,'Спокойный день, всё по плану','🙂'],[3,'Устал, но привычки закрыл','😔']].forEach(function(x){ddi[D(x[0])]={t:x[1],m:x[2]};});
+  var dreg=[
+    {id:uid(),name:'Яндекс Музыка',amount:269,cat:'Подписки',day:5},
+    {id:uid(),name:'Т-Банк PRO',amount:299,cat:'Подписки',day:8},
+    {id:uid(),name:'Спортзал',amount:1990,cat:'Здоровье',day:10}
+  ];
+  state={
+    player:{name:'Алекс',xp:630},
+    goals:[
+      {id:uid(),title:'Открыть своё дело',type:'dream',deadline:DIN(200),createdAt:D(45),doneAt:null,steps:[
+        S('Выбрать нишу и изучить рынок',true,D(32)),
+        S('Написать план на одну страницу',true,D(18)),
+        S('Найти первых 3 клиентов',false),
+        S('Зарегистрировать ИП',false),
+        S('Выйти на стабильные 100 000 ₽/мес',false)]},
+      {id:uid(),title:'Прокачать английский до B2',type:'goal',deadline:DIN(95),createdAt:D(30),doneAt:null,steps:[
+        S('Пройти тест и узнать уровень',true,D(21)),
+        S('30 уроков с преподавателем',false),
+        S('Смотреть сериал на английском каждую неделю',false)]},
+      {id:uid(),title:'Разобрать входящие письма',type:'task',deadline:DIN(2),createdAt:D(4),doneAt:null,steps:[
+        S('Отписаться от рассылок',true,D(1)),
+        S('Ответить на 5 важных писем',false)]},
+      {id:uid(),title:'Записаться в спортзал',type:'task',deadline:null,createdAt:D(8),doneAt:D(3),steps:[
+        S('Выбрать зал рядом с домом',true,D(4))]}
+    ],
+    entries:[
+      E('income',85000,'Зарплата','',ym+'-01'),
+      E('expense',25000,'Жильё','Аренда',ym+'-02'),
+      E('expense',4800,'Еда','Продукты на неделю',ym+'-03'),
+      E('expense',1200,'Транспорт','',ym+'-04'),
+      E('expense',2600,'Развлечения','Кино и кафе',D(1)),
+      E('income',85000,'Зарплата','',pd(5)),
+      E('expense',24500,'Жильё','Аренда',pd(6)),
+      E('expense',9100,'Еда','Продукты',pd(11)),
+      E('expense',799,'Подписки','Музыка и облако',pd(14))
+    ],
+    log:[[6,60,'Шаг: Открыть своё дело'],[5,80,'Шаг: Прокачать английский'],[4,50,'Запись в финансах'],[3,110,'Выполнено: Записаться в спортзал'],[2,70,'Шаг: Открыть своё дело'],[1,90,'Шаг: Открыть своё дело']].map(function(x){return{d:D(x[0]),xp:x[1],reason:x[2]};}),
+    habits:dh,
+    checks:dch,
+    budgets:{'Еда':15000,'Жильё':25000,'Транспорт':3000,'Развлечения':5000,'Подписки':1000,'Здоровье':3000},
+    dayBonus:{},
+    weeklies:dw,
+    wchecks:dwk,
+    diary:ddi,
+    regulars:dreg,
+    ui:{filter:'all',month:null,sound:true}
+  };
+  save();renderAll();
+  toast('Демо-данные загружены 🎮');
+}
+
+/* ─────────── общее ─────────── */
+function renderAll(){renderHeader();renderQuests();renderGoals();renderWeeklies();renderDiary();renderHabits();renderMoney();renderStats();renderHeatmap();renderAchievements();renderReminders();renderSettings();}
+function switchTab(name){
+  document.querySelectorAll('main section.tab').forEach(function(s){s.classList.toggle('hidden',s.id!=='tab-'+name);});
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===name);});
+}
+function fillCatList(){
+  var cu=state.cats||{income:[],expense:[]};
+  var inc=[].concat(CATS_INCOME,cu.income).filter(function(c,i,a){return a.indexOf(c)===i;});
+  var exp=[].concat(CATS_EXPENSE,cu.expense).filter(function(c,i,a){return a.indexOf(c)===i;});
+  var rt=document.querySelector('input[name=mtype]:checked');
+  var cur=(rt&&rt.value==='income')?inc:exp;
+  byId('catList').innerHTML=cur.map(function(c){return '<option value="'+esc(c)+'">';}).join('');
+  byId('expCatList').innerHTML=exp.map(function(c){return '<option value="'+esc(c)+'">';}).join('');
+  var icl=byId('incCatList');
+  if(icl)icl.innerHTML=inc.map(function(c){return '<option value="'+esc(c)+'">';}).join('');
+}
+function updateCatList(){fillCatList();}
+function rememberCat(type,cat){
+  if(!state.cats)state.cats={income:[],expense:[]};
+  var arr=type==='income'?state.cats.income:state.cats.expense;
+  var defaults=type==='income'?CATS_INCOME:CATS_EXPENSE;
+  if(cat&&defaults.indexOf(cat)<0&&arr.indexOf(cat)<0){arr.push(cat);}
+}
+function rememberCatByEntry(){
+  state.entries.slice(-5).forEach(function(e){rememberCat(e.type,e.cat);});
+}
+load();
+rememberCatByEntry();
+startupSync();
+(function welcomeBack(){
+  var prev=state.lastOpen;
+  state.lastOpen=today();
+  if(prev){
+    var a=new Date(prev+'T00:00:00'),b=new Date(today()+'T00:00:00');
+    var gap=Math.round((b-a)/86400000);
+    if(gap>=2){
+      var r=award(40,'Бонус возвращения');
+      setTimeout(function(){toast('🎁 С возвращением! Держи бонус +40 XP'+(r.s?' '+r.s:''),'rare');},900);
+    }
+  }
+})();
+byId('mDate').value=today();
+byId('dDate').value=today();
+fillCatList();
+setTodGrid();
+setWeekSugg();
+renderAll();
+if(!storageOK)byId('storageNote').classList.remove('hidden');
+</script>
+</body>
+</html>

@@ -601,7 +601,7 @@ nav.tabs button{text-align:left;display:flex;align-items:center;gap:9px}
       <h2>🔄 Регулярные платежи и подписки</h2>
       <div id="regList"></div>
       <div class="row" style="margin:12px 0 0">
-        <input id="rName" type="text" placeholder="Название (Яндекс Музыка)" style="min-width:170px;flex:1">
+        <input id="rName" type="text" placeholder="Название (например, Музыка)" style="min-width:170px;flex:1">
         <input id="rAmt" type="number" min="0" placeholder="Сумма, ₽" style="max-width:120px">
         <input id="rCat" list="expCatList" placeholder="Категория" style="max-width:150px">
         <input id="rDay" type="number" min="1" max="31" placeholder="День" title="День месяца" style="max-width:80px">
@@ -634,9 +634,7 @@ nav.tabs button{text-align:left;display:flex;align-items:center;gap:9px}
       </div>
     </div>
     <div class="card">
-      <h2>☁️ Синхронизация (Яндекс Диск)</h2>
-      <div class="row"><input id="sToken" type="password" placeholder="OAuth-токен" style="flex:1;min-width:220px"><button class="btn" onclick="syncSaveToken()">Сохранить токен</button></div>
-      <div class="row"><input id="sPath" type="text" placeholder="/life-rpg-game/state.json" style="flex:1;min-width:220px"><button class="btn" onclick="syncSavePath()">Сохранить путь</button></div>
+      <h2>☁️ Синхронизация (GitHub)</h2>
       <div class="row"><label class="chip"><input type="checkbox" id="sAuto" onchange="syncAutoToggle(this.checked)"><span>☁️ Автосинк при изменениях</span></label></div>
       <div class="row">
         <button class="btn primary" onclick="syncRun('auto')">🔄 Синхронизировать</button>
@@ -644,9 +642,9 @@ nav.tabs button{text-align:left;display:flex;align-items:center;gap:9px}
         <button class="btn" onclick="location.reload()">⟳ Перезапуск</button>
       </div>
       <div class="hint" id="syncStatus">Статус: не настроено</div>
-      <div class="hint">Канал по умолчанию — <b>Яндекс Диск</b>: токен из <b>SYNC-IPHONE.md</b>, файл <b>life-rpg-game/state.json</b>. Автосинк при изменениях и при запуске. Токен хранится только на устройстве.</div>
+      <div class="hint">Автосинк: подтяг данных при открытии, запись через 10 сек после изменения, мгновенная доливка при сворачивании. Токен хранится только на устройстве и в экспорт не попадает. Подключение — шаги ниже.</div>
       <div style="border-top:1px dashed var(--line);margin:14px 0 10px"></div>
-      <div class="hint" style="margin:0 0 8px;border-left-color:#b8860b"><b>Канал GitHub</b> (авто-синк без Яндекса): 1) создай <b>приватный</b> репозиторий (например <b>life-rpg-saves</b>); 2) токен: аватар → <b>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</b> → галка <b>repo</b> → скопируй <b>ghp_…</b>; 3) впиши ниже ник/репо и токен → 💾. Всё — автосинк идёт через GitHub, каждое сохранение = коммит (история версий бесплатно).</div>
+      <div class="hint" style="margin:0 0 8px;border-left-color:#b8860b"><b>Подключение</b>: 1) создай <b>приватный</b> репозиторий (например <b>life-rpg-saves</b>); 2) токен: аватар → <b>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</b> → галка <b>repo</b> → скопируй <b>ghp_…</b>; 3) впиши ниже ник/репо и токен → 💾. Всё — автосинк идёт через GitHub, каждое сохранение = коммит (история версий бесплатно).</div>
       <div class="row"><input id="ghRepo" type="text" placeholder="ник/репо, напр. archi/life-rpg-saves" style="flex:1;min-width:200px"><input id="ghToken" type="password" placeholder="ghp_… (Contents: write)" style="flex:1;min-width:200px"></div>
       <div class="row"><button class="btn" onclick="ghSave()">💾 Сохранить GitHub</button><button class="btn ghost" onclick="ghClear()">Выключить GH</button></div>
     </div>
@@ -2133,14 +2131,13 @@ function renderAchievements(){
   }).join('');
 }
 
-/* ─────────── синхронизация через Яндекс Диск ─────────── */
+/* ─────────── синхронизация (GitHub) ─────────── */
 function stableStringify(v){
   if(v===null||typeof v!=='object')return JSON.stringify(v);
   if(Array.isArray(v))return '['+v.map(stableStringify).join(',')+']';
   return '{'+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+':'+stableStringify(v[k]);}).join(',')+'}';
 }
 var SYNC={t:null,busy:false};
-var SYNC_PATH='/life-rpg-game/state.json';
 function syncCfg(){
   try{return JSON.parse(localStorage.getItem('lifeRpgSync_v1')||'{}')||{};}
   catch(e){return{};}
@@ -2152,42 +2149,40 @@ function syncStatus(txt){
   var el=byId('syncStatus');
   if(el)el.textContent='Статус: '+txt;
 }
-function syncSaveToken(){
-  var c=syncCfg();
-  c.token=byId('sToken').value.trim();
-  syncSaveCfg(c);
-  syncStatus(c.token?'токен сохранён':'токен не задан');
-  toast(c.token?'Токен сохранён ☁️':'Токен очищен');
-}
-function syncSavePath(){
-  var c=syncCfg();
-  var v=byId('sPath').value.trim();
-  if(v&&!/^\/[^\/]+(\/[^\/]+)*\.json$/.test(v)){toast('Путь должен быть вида /папка/state.json 🤔');return;}
-  c.path=v||null;
-  syncSaveCfg(c);
-  toast(v?'Путь сохранён: '+v:'Путь по умолчанию: /life-rpg-game/state.json');
-}
 function syncAutoToggle(v){
   var c=syncCfg();
   c.auto=v;
   syncSaveCfg(c);
   toast(v?'☁️ Автосинк включён':'☁️ Автосинк выключен');
-  if(v&&c.token)syncRun('auto');
+  if(v&&syncChannel(c))syncRun('auto');
+}
+function syncChannel(c){
+  return (c.ghToken&&c.ghRepo)?'gh':null;
+}
+function syncAutoOn(c){
+  return c.auto!==false;
+}
+/* мгновенная доливка при уходе из приложения / блокировке экрана */
+function flushSync(){
+  if(!SYNC.dirty)return;
+  var c=syncCfg();
+  if(!syncChannel(c)||!syncAutoOn(c))return;
+  clearTimeout(SYNC.t);
+  syncRun('auto');
 }
 function scheduleSync(){
   var c=syncCfg();
   SYNC.dirty=true;
-  var gh=c.ghToken&&c.ghRepo;
-  if(gh){}
-  else if(!c.token||c.auto===false)return;
+  var ch=syncChannel(c);
+  if(!ch||!syncAutoOn(c))return;
   clearTimeout(SYNC.t);
-  SYNC.t=setTimeout(function(){syncRun('auto');},gh?45000:4000);
+  SYNC.t=setTimeout(function(){syncRun('auto');},10000);
 }
 function startupSync(){
   if(SYNC.started)return;
   SYNC.started=true;
   var c=syncCfg();
-  if(c.token&&c.auto!==false){
+  if(syncChannel(c)&&syncAutoOn(c)){
     setTimeout(function(){syncRun('auto');},1500);
     /* iOS-страховка: первый fetch у свежеустановленного PWA часто падает
        «Load failed» — повторяем через 9 сек, если данные так и не улетели */
@@ -2260,13 +2255,7 @@ function purgeTombstones(days){
   for(var k in t)if(t[k]&&t[k].date>=lim)out[k]=t[k];
   state.tombstones=out;
 }
-function ydFetch(url,opts){
-  var c=syncCfg();
-  opts=opts||{};
-  opts.headers=Object.assign({Authorization:'OAuth '+(c.token||'')},opts.headers||{});
-  return fetch(url,opts);
-}
-/* ─────────── GitHub-синк (запасной канал, обход Яндекса) ─────────── */
+/* ─────────── GitHub-синк ─────────── */
 function b64e(str){
   var bytes=new TextEncoder().encode(str);
   var bin='';
@@ -2296,13 +2285,14 @@ function ghClear(){
   syncSaveCfg(c);
   if(byId('ghRepo'))byId('ghRepo').value='';
   if(byId('ghToken'))byId('ghToken').value='';
-  toast('GH-канал выключен — синк снова через Яндекс');
+  toast('GH-канал выключен — автосинк отключён');
 }
 async function ghSyncRun(mode){
   var c=syncCfg();
-  if(SYNC.busy)return;
+  if(SYNC.busy){SYNC.dirty=true;if(!SYNC._q){SYNC._q=setTimeout(function(){SYNC._q=null;if(SYNC.dirty&&!SYNC.busy)syncRun('auto');},3000);}return;}
   SYNC.busy=true;
   syncStatus('GH: синхронизация…');
+  var ok=false;
   try{
     if(!c.ghBranch){
       var r0=await fetch('https://api.github.com/repos/'+c.ghRepo,{headers:ghHeaders(c)});
@@ -2313,35 +2303,36 @@ async function ghSyncRun(mode){
       c.ghBranch=j0.default_branch||'main';
       syncSaveCfg(c);
     }
-    var path=(c.ghPath||'state.json');
+    var path=c.ghPath||'state.json';
     var api='https://api.github.com/repos/'+c.ghRepo+'/contents/'+path+'?ref='+c.ghBranch;
-    var sha=null;
-    if(mode!=='push'){
-      var r=await fetch(api,{headers:ghHeaders(c)});
-      if(r.status===404){
-        if(mode!=='auto')toast('GH: в репо пока пусто — зальём текущие данные');
-      }else if(r.ok){
-        var j=await r.json();
-        sha=j.sha;
-        if(j.content){
-          var remote=null;
-          try{remote=JSON.parse(b64d(j.content));}catch(e){throw new Error('GH: файл на репо повреждён ('+e.message+')');}
-          if(remote&&remote.player){
-            var snap=function(o){var c2=JSON.parse(JSON.stringify(o||{}));delete c2.updatedAt;return stableStringify(c2);};
-            var before=snap(state);
-            state=mergeStates(state,remote);
-            purgeTombstones(30);
-            if(snap(state)!==before){saveQuiet();renderAll();}
+    var attempts=0;
+    while(attempts<3&&!ok){
+      attempts++;
+      var sha=null;
+      if(mode!=='push'){
+        var r=await fetch(api,{headers:ghHeaders(c)});
+        if(r.status===404){
+          if(mode!=='auto'&&attempts===1)toast('GH: в репо пока пусто — зальём текущие данные');
+        }else if(r.ok){
+          var j=await r.json();sha=j.sha;
+          if(j.content){
+            var remote=null;
+            try{remote=JSON.parse(b64d(j.content));}catch(e){throw new Error('GH: файл на репо повреждён ('+e.message+')');}
+            if(remote&&remote.player){
+              var snap=function(o){var c2=JSON.parse(JSON.stringify(o||{}));delete c2.updatedAt;return stableStringify(c2);};
+              var before=snap(state);
+              state=mergeStates(state,remote);
+              purgeTombstones(30);
+              if(snap(state)!==before){saveQuiet();renderAll();}
+            }
           }
+        }else{
+          throw new Error('GH чтение: HTTP '+r.status+(r.status===401?' (токен неверный)':r.status===403?' (проверь право Contents:write у токена)':''));
         }
       }else{
-        throw new Error('GH чтение: HTTP '+r.status+(r.status===401?' (токен неверный)':r.status===403?' (проверь право Contents:write у токена)':''));
-      }
-    }
-    if(mode!=='pull'){
-      if(sha===null){
         var r2=await fetch(api,{headers:ghHeaders(c)});
         if(r2.ok){var j2=await r2.json();sha=j2.sha;}
+        else if(r2.status!==404)throw new Error('GH чтение: HTTP '+r2.status);
       }
       var body={message:'🎮 LifeRPG checkpoint '+new Date().toLocaleString('ru-RU'),content:b64e(JSON.stringify(state)),branch:c.ghBranch};
       if(sha)body.sha=sha;
@@ -2350,124 +2341,66 @@ async function ghSyncRun(mode){
         headers:Object.assign(ghHeaders(c),{'Content-Type':'application/json'}),
         body:JSON.stringify(body)
       });
-      if(!put.ok){
+      if(put.ok){
+        ok=true;
+      }else{
         var t=put.status;
-        throw new Error('GH запись: HTTP '+t+(t===401?' (токен неверный)':t===403?' (нужно право Contents:read+write)':t===409||t===422?' (конфликт: кто-то сохранил раньше — сделай 🔄 и повтори)':''));
+        if((t===409||t===422)&&attempts<3){
+          syncStatus('GH: конфликт — сливаю чужие сохранения и повторяю ('+attempts+'/3)…');
+          await new Promise(function(res){setTimeout(res,1200);});
+          if(mode==='push')mode='auto';
+          continue;
+        }
+        throw new Error('GH запись: HTTP '+t+(t===401?' (токен неверный)':t===403?' (нужно право Contents:read+write)':t===409||t===422?' (конфликт не решён за 3 попытки — нажми 🔄)':''));
       }
+    }
+    if(ok){
       SYNC.dirty=false;
       SYNC.retries=0;
+      syncStatus('GH: ✅ синхронизировано в '+new Date().toLocaleTimeString('ru-RU')+' ('+c.ghRepo+')');
+      if(mode!=='auto')toast('☁️ Данные на GitHub обновлены');
     }
-    syncStatus('GH: ✅ синхронизировано в '+new Date().toLocaleTimeString('ru-RU')+' ('+c.ghRepo+')');
-    if(mode!=='auto')toast('☁️ Данные на GitHub обновлены');
   }catch(e){
     var msg=(e&&e.message)||String(e);
     syncStatus('⚠️ '+msg);
     toast('⚠️ '+msg);
+    if(SYNC.dirty&&(SYNC.retries||0)<3){
+      SYNC.retries=(SYNC.retries||0)+1;
+      setTimeout(function(){if(SYNC.dirty&&!SYNC.busy)syncRun('auto');},8000);
+    }
   }
   SYNC.busy=false;
 }
+
 async function syncRun(mode){
   var c=syncCfg();
-  if(c.ghToken&&c.ghRepo){return ghSyncRun(mode);}
-  if(!c.token){toast('Сначала вставь и сохрани токен ☁️');return;}
-  if(SYNC.busy)return;
-  SYNC.busy=true;
-  syncStatus('синхронизация…');
-  var rawPath=c.path||SYNC_PATH;
-  var path=encodeURIComponent(rawPath);
-  try{
-    if(mode!=='push'){
-      var r=await ydFetch('https://cloud-api.yandex.net/v1/disk/resources/download?path='+path);
-      if(r.status===404){
-        if(mode!=='auto')toast('☁️ На Диске пока пусто — зальём текущие данные');
-      }else if(r.ok){
-        var j=await r.json();
-        var href=j.href||'';
-        if(SYNC.dlAlt&&href.indexOf('downloader.disk.yandex.ru')>-1)href=href.replace('downloader.disk.yandex.ru','downloader.disk.yandex.net');
-        var r2,dlErr='';
-        try{r2=await fetch(href);}
-        catch(e1){
-          dlErr=(e1&&e1.message)||String(e1);
-          var md=href.match(/downloader\.disk\.yandex\.(ru|net)/);
-          if(md){
-            var alt=href.replace('downloader.disk.yandex.'+md[1],'downloader.disk.yandex.'+(md[1]==='ru'?'net':'ru'));
-            try{r2=await fetch(alt);if(r2&&r2.ok)SYNC.dlAlt=1;}
-            catch(e2){throw new Error('скачивание: '+md[0]+' и зеркало оба недоступны ('+dlErr+') ');}
-          }else throw new Error('скачивание с '+(href.split('/')[2]||'сервера Диска')+': '+dlErr);
-        }
-        if(!r2.ok)throw new Error('файл: HTTP '+r2.status);
-        var remote=JSON.parse(await r2.text());
-        if(remote&&remote.player){
-          var snap=function(o){var c=JSON.parse(JSON.stringify(o||{}));delete c.updatedAt;return stableStringify(c);};
-          var beforeSnap=snap(state);
-          state=mergeStates(state,remote);
-          purgeTombstones(30);
-          if(snap(state)!==beforeSnap){
-            saveQuiet();
-            renderAll();
-          }
-        }
-      }else{
-        var why=(r.status===401||r.status===403)?' (токен неверный или истёк — получи новый)':'';
-        throw new Error('HTTP '+r.status+why);
-      }
-    }
-    var parts=rawPath.split('/');
-    for(var i=2;i<parts.length;i++){
-      var sub='/'+parts.slice(1,i).join('/');
-      var crc=await ydFetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(sub),{method:'PUT'});
-      if(!crc.ok&&crc.status!==409&&crc.status!==201)throw new Error('HTTP '+crc.status+((crc.status===401||crc.status===403)?' (токен неверный или истёк — получи новый)':' (не удалось создать папку '+sub+')'));
-    }
-    var up=await ydFetch('https://cloud-api.yandex.net/v1/disk/resources/upload?path='+path+'&overwrite=true');
-    if(!up.ok){
-      var why=(up.status===401||up.status===403)?' (токен неверный или истёк — получи новый)':(up.status===409?' (папка назначения не создаётся)':'');
-      throw new Error('HTTP '+up.status+why);
-    }
-    var uj=await up.json();
-    var pr;
-    try{pr=await fetch(uj.href,{method:'PUT',body:JSON.stringify(state)});}catch(e){throw new Error('заливка на '+((uj.href||'').split('/')[2]||'сервер Диска')+': '+((e&&e.message)||e));}
-    if(!pr.ok)throw new Error('загрузка: HTTP '+pr.status);
-    SYNC.dirty=false;
-    SYNC.retries=0;
-    syncStatus('✅ синхронизировано в '+new Date().toLocaleTimeString('ru-RU'));
-    if(mode!=='auto')toast('☁️ Данные на Диске обновлены');
-  }catch(e){
-    var msg=(e&&e.message)||String(e);
-    var hint='';
-    if(/load failed|networkerror|не удалось загрузить|NetworkError/i.test(msg)){
-      hint=' · сеть недоступна с этого устройства: смахни приложение из фона и открой заново, проверь VPN и интернет';
-      setTimeout(function(){if(SYNC.dirty&&!SYNC.busy&&(SYNC.retries||0)<3){SYNC.retries=(SYNC.retries||0)+1;syncRun(mode);}},7000);
-    }
-    syncStatus('⚠️ '+msg+hint);
-    toast('⚠️ Синхронизация не удалась — детали в ⚙️');
+  if(!(c.ghToken&&c.ghRepo)){
+    syncStatus('канал не настроен — впиши ник/репо и токен GitHub ниже → 💾 Сохранить GitHub');
+    if(mode!=='auto')toast('Сначала подключи GitHub: ⚙️ → ☁️');
+    return;
   }
-  SYNC.busy=false;
+  return ghSyncRun(mode);
 }
+
 async function netTest(){
   var st=byId('syncStatus');
   if(!st)return;
   st.textContent='📡 проверяю…';
   var c=syncCfg();
-  var g=0,y=0,a=0,astat=0,aerr='',dRu=0,dNet=0,u=0;
-  try{var rf=await fetch('https://api.github.com/zen',{cache:'no-store'});if(rf.ok)g=1;}catch(e){}
-  try{await fetch('https://ya.ru/favicon.ico',{mode:'no-cors',cache:'no-store'});y=1;}catch(e){}
+  try{var rf=await fetch('https://api.github.com/zen',{cache:'no-store'});if(!rf.ok)throw new Error('HTTP '+rf.status);}
+  catch(e){st.textContent='📡 GitHub недоступен ('+((e&&e.message)||e)+') — проверь интернет или попробуй позже';return;}
+  if(!(c.ghToken&&c.ghRepo)){st.textContent='📡 Сеть OK · GitHub доступен, но канал не настроен — впиши ник/репо и токен ниже';return;}
   try{
-    var ra=await fetch('https://cloud-api.yandex.net/v1/disk',{headers:{Authorization:'OAuth '+(c.token||'')}});
-    astat=ra.status;if(ra.ok)a=1;else a=2;
-  }catch(e){a=0;aerr=(e&&e.message)||'';}
-  try{await fetch('https://downloader.disk.yandex.ru/',{mode:'no-cors',cache:'no-store'});dRu=1;}catch(e){}
-  try{await fetch('https://downloader.disk.yandex.net/',{mode:'no-cors',cache:'no-store'});dNet=1;}catch(e){}
-  try{await fetch('https://uploader.disk.yandex.net/',{mode:'no-cors',cache:'no-store'});u=1;}catch(e){}
-  if(a===1&&dRu&&dNet&&u)st.textContent='📡 Сеть OK · Токен OK · Диск полностью доступен — жми 🔄';
-  else if(a===1&&!dRu&&dNet)st.textContent='📡 API жив · сервер скачивания downloader…ru недоступен из твоей сети, зеркало .net живо — синк теперь качает через зеркало автоматически (это лечит твою проблему). При желании почини сеть: смени DNS Wi-Fi на 1.1.1.1';
-  else if(a===1&&dRu&&!dNet)st.textContent='📡 API жив · зеркало .net недоступно, основной .ru жив — синк пойдёт через основной';
-  else if(a===1&&!dRu&&!dNet)st.textContent='📡 API жив, но оба сервера СКАЧИВАНИЯ Диска недоступны из твоей сети — смени DNS Wi-Fi на 1.1.1.1 (Настройки → Wi-Fi → ⓘ → Настройка DNS → Вручную) или попробуй другую сеть';
-  else if(a===1&&!u)st.textContent='📡 API жив, но сервер ЗАЛИВКИ Диска (uploader) не отвечает из твоей сети — синк будет падать. Попробуй сотовые данные вместо Wi-Fi, включи IPv6 на роутере или используй другую Wi-Fi сеть';
-  else if(a===2&&astat===401)st.textContent='📡 Сеть OK · Токен неверный или истёк — получи новый (ссылка в SYNC-IPHONE.md)';
-  else if(a===2)st.textContent='📡 Сеть OK · API Диска ответил HTTP '+astat+' — жми 🔄 ещё раз';
-  else if(y===1&&g===1)st.textContent='📡 Яндекс открывается, но API не отвечает ('+aerr+') — жми ⟳ Перезапуск (или смахни игру из фона) и попробуй снова; помогает переключение Wi-Fi↔сотовые данные';
-  else if(y===0&&g===1)st.textContent='📡 Зарубежные сайты открываются, российские — нет (DNS или фильтрация): попробуй сотовые данные вместо Wi-Fi или смени DNS Wi-Fi-сети на 1.1.1.1';
-  else st.textContent='📡 Сеть недоступна ('+aerr+') — жми ⟳ Перезапуск, проверь интернет (Wi-Fi/сотовые данные)';
+    var rr=await fetch('https://api.github.com/repos/'+c.ghRepo,{headers:ghHeaders(c)});
+    if(rr.status===401)st.textContent='📡 Сеть OK · Токен неверный или истёк — сгенерируй новый (SYNC-IPHONE.md, шаг 3)';
+    else if(rr.status===404)st.textContent='📡 Сеть OK · Токен принят, но репозиторий не найден — проверь строку ник/репо';
+    else if(!rr.ok)st.textContent='📡 Сеть OK · GitHub ответил HTTP '+rr.status+' — попробуй 🔄 ещё раз';
+    else{
+      var j=await rr.json();
+      var w=(j.permissions&&j.permissions.push===false)?' · ⚠️ у токена нет права записи (нужна галка repo)':'';
+      st.textContent='📡 Сеть OK · Токен OK · Репозиторий найден ('+(j.default_branch||'main')+')'+w+' — можно играть 🎮';
+    }
+  }catch(e){st.textContent='📡 Сеть OK · Ошибка проверки репозитория ('+((e&&e.message)||e)+')';}
 }
 
 /* ─────────── стартовый набор под цели ─────────── */
@@ -2557,13 +2490,13 @@ function testNotifyBtn(){
 }
 window.addEventListener('pywebviewready',function(){restoreFromPy();pushSchedule();pushStateToPy();startupSync();});
 /* iPhone/iOS: при уходе из приложения (кнопка «Домой», блокировка) —
-   мгновенно доливаем несохранённое на Диск, не дожидаясь 4-секундного дебаунса. */
+   мгновенно доливаем несохранённое в GitHub, не дожидаясь 10-секундного дебаунса. */
 document.addEventListener('visibilitychange',function(){
   if(!document.hidden)return;
-  if(SYNC.dirty){var c=syncCfg();if(c.token&&c.auto!==false){clearTimeout(SYNC.t);syncRun('auto');}}
+  flushSync();
 });
 window.addEventListener('pagehide',function(){
-  if(SYNC.dirty){var c=syncCfg();if(c.token&&c.auto!==false){clearTimeout(SYNC.t);syncRun('auto');}}
+  flushSync();
 });
 
 /* ─────────── шапка, настройки, экспорт ─────────── */
@@ -2625,16 +2558,13 @@ function renderSettings(){
   var rt=byId('ritToggle');
   if(rt)rt.checked=state.ui.rituals!==false;
   var c=syncCfg();
-  var st=byId('sToken');
-  if(st)st.value=c.token||'';
-  var sp=byId('sPath');
-  if(sp)sp.value=c.path||'';
   var gr=byId('ghRepo'),gt=byId('ghToken');
   if(gr)gr.value=c.ghRepo||'';
   if(gt)gt.value=c.ghToken||'';
   var sa=byId('sAuto');
-  if(sa)sa.checked=!!c.token&&c.auto!==false;
-  syncStatus(c.token?(c.auto!==false?'автосинк включён':'автосинк выключен'):'токен не задан — см. SYNC-IPHONE.md');
+  var ch=syncChannel(c);
+  if(sa)sa.checked=!!ch&&syncAutoOn(c);
+  syncStatus(ch?(syncAutoOn(c)?(ch==='gh'?'канал GitHub · автосинк включён':'автосинк включён'):'автосинк выключен'):'канал не настроен — см. SYNC-IPHONE.md');
 }
 function toggleSound(v){state.ui.sound=v;save();renderSettings();toast(v?'🔊 Звук включён':'🔇 Звук выключен');}
 function exportJson(){
@@ -2679,10 +2609,10 @@ function resetAll(btn){
     state.updatedAt=Date.now();
     saveQuiet();
     pushStateToPy();
-    if(keepSync&&keepSync.token)syncRun('push');
+    if(keepSync&&keepSync.ghToken&&keepSync.ghRepo)syncRun('push');
     renderAll();
     byId('storageNote').classList.add('hidden');
-    toast('🎮 Новая игра! Пустая база улетела на Диск — старый прогресс затёрт');
+    toast('🎮 Новая игра! Пустая база улетела на GitHub — старый прогресс затёрт');
   },'СТЕРЕТЬ ВСЁ И НА ДИСКЕ?');
 }
 
@@ -2705,7 +2635,7 @@ function fillDemo(){
   var ddi={};
   [[0,'Сделал больше, чем планировал — комбо!','🔥'],[1,'Спокойный день, всё по плану','🙂'],[3,'Устал, но привычки закрыл','😔']].forEach(function(x){ddi[D(x[0])]={t:x[1],m:x[2]};});
   var dreg=[
-    {id:uid(),name:'Яндекс Музыка',amount:269,cat:'Подписки',day:5},
+    {id:uid(),name:'Музыка',amount:269,cat:'Подписки',day:5},
     {id:uid(),name:'Т-Банк PRO',amount:299,cat:'Подписки',day:8},
     {id:uid(),name:'Спортзал',amount:1990,cat:'Здоровье',day:10}
   ];

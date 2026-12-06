@@ -3,68 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <title>Жизнь: Игра — цели, квесты, финансы</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LifeRPG">
-<meta name="theme-color" content="#0a120c">
+<meta name="theme-color" content="#f2efe6">
 <link rel="apple-touch-icon" href="icon-512.png">
 <style>
 :root{
-  --bg:#0a120c; --panel:#0f1b12; --panel2:#0d1810; --line:#1d3a2a;
-  --text:#d8ecd8; --muted:#6f9b78; --gold:#e8c34a; --green:#2fd57c; --red:#e05c50;
+  --bg:#f2efe6; --panel:#fffdf6; --panel2:#f7f4ea; --line:#e5dfcd;
+  --text:#1c1a14; --muted:#8a8371; --gold:#b8860b; --green:#1a9e58; --red:#c9503f;
 }
 *{box-sizing:border-box}
 body{
   margin:0; color:var(--text); font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif; line-height:1.45;
-  background:#0a120c;
-  background-image:radial-gradient(900px 500px at 85% -10%, rgba(47,213,124,.13), transparent 60%),radial-gradient(700px 400px at -10% 10%, rgba(232,195,74,.07), transparent 60%);
+  background:#f2efe6;
+  background-image:radial-gradient(900px 500px at 85% -10%, rgba(212,160,23,.09), transparent 60%),radial-gradient(700px 400px at -10% 10%, rgba(26,158,88,.07), transparent 60%);
   background-attachment:fixed;
 }
 header{max-width:1000px;margin:0 auto;padding:22px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{font-size:24px;font-weight:800;letter-spacing:.5px;font-family:Georgia,'Times New Roman',serif}
 .brand .sub{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
-.player-card{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 18px}
+.player-card{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 18px;box-shadow:0 5px 0 rgba(4,10,6,.55),0 8px 18px rgba(0,0,0,.25)}
 .avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#1d9d5c33,#3aa06d33);border:1px solid #1d9d5c66}
 .pname{font-weight:700;font-size:16px;cursor:pointer}
 .pname:hover{color:var(--gold)}
 .prank{font-size:12px;color:var(--muted);margin:1px 0 6px}
-.xpbar{width:230px;height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.xpbar{width:230px;height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
 .xpfill{height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);box-shadow:0 0 12px rgba(253,224,71,.5);transition:width .4s;border-radius:999px}
 .pxp{font-size:11px;color:var(--muted);margin-top:4px}
 .storage-note{max-width:1000px;margin:0 auto;padding:8px 16px;color:#fbbf24;font-size:13px}
 nav.tabs{max-width:1000px;margin:14px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
-.tabs button{padding:9px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;cursor:pointer;font-size:14px}
+.tabs button{padding:9px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:700;cursor:pointer;font-size:14px;box-shadow:0 3px 0 #0d2416,0 4px 8px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
 .tabs button:hover{color:var(--text);border-color:#3aa06d}
-.tabs button.active{background:linear-gradient(135deg,#1d9d5c,#3aa06d);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(29,157,92,.35)}
+.tabs button.active{background:linear-gradient(135deg,#1d9d5c,#3aa06d);color:#fff;border-color:#2fd57c;box-shadow:0 1px 0 #14532d,0 2px 6px rgba(29,157,92,.4);transform:translateY(3px)}
 main{max-width:1000px;margin:16px auto 90px;padding:0 16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
-.card.concept{font-size:13.5px;color:#a9d4b6;background:linear-gradient(135deg,#10241768,#0f1b12)}
-h2{margin:0 0 12px;font-size:16px;font-family:Georgia,'Times New Roman',serif;letter-spacing:.4px;color:#e8c34a}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 5px 0 rgba(4,10,6,.55),0 8px 18px rgba(0,0,0,.25)}
+.card.concept{font-size:13px;color:#a9d4b6;background:linear-gradient(135deg,#10241768,#0f1b12);border-left:3px solid #e8c34a;box-shadow:0 5px 0 rgba(4,10,6,.55)}
+.card.concept b{color:#e8c34a}
+h2{margin:0 0 12px;font-size:16px;font-family:Georgia,'Times New Roman',serif;letter-spacing:.4px;color:#e8c34a;border-bottom:1px solid var(--line);padding-bottom:9px;display:flex;align-items:center;gap:8px}
+h2 .hbad{margin-left:auto;font-family:-apple-system,sans-serif;font-size:10px;letter-spacing:1px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--panel2)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .row:last-child{margin-bottom:0}
-input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;font-family:inherit}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;font-family:inherit;box-shadow:inset 0 2px 5px rgba(0,0,0,.4)}
 input:focus,textarea:focus{border-color:#1d9d5c}
 ::placeholder{color:#4e6e58}
-.btn{background:#132919;border:1px solid #24503a;color:#cfe8d6;padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px}
-.btn:hover{filter:brightness(1.2)}
-.btn.primary{background:linear-gradient(135deg,#1d9d5c,#3aa06d);color:#fff;border:none}
-.btn.gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#221603;border:none}
-.btn.danger{background:#3b1520;border-color:#7f1d1d;color:#f0988c}
-.btn.ghost{background:transparent}
-.btn.sm{padding:6px 12px;font-size:13px}
+.btn{background:#16301f;border:1px solid #2a5c3c;color:#cfe8d6;padding:9px 16px;border-radius:12px;cursor:pointer;font-weight:700;font-size:14px;box-shadow:0 4px 0 #0d2416,0 6px 10px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0d2416,0 2px 4px rgba(0,0,0,.35)}
+.btn.primary{background:linear-gradient(135deg,#1d9d5c,#3aa06d);color:#fff;border:none;box-shadow:0 4px 0 #14532d,0 6px 10px rgba(0,0,0,.3)}
+.btn.primary:active{transform:translateY(4px);box-shadow:0 1px 0 #14532d,0 2px 4px rgba(0,0,0,.3)}
+.btn.gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#221603;border:none;box-shadow:0 4px 0 #8a5a0a,0 6px 10px rgba(0,0,0,.3)}
+.btn.gold:active{transform:translateY(4px);box-shadow:0 1px 0 #8a5a0a,0 2px 4px rgba(0,0,0,.3)}
+.btn.danger{background:#3b1520;border-color:#7f1d1d;color:#f0988c;box-shadow:0 4px 0 #4d0f0f,0 6px 10px rgba(0,0,0,.3)}
+.btn.danger:active{transform:translateY(4px);box-shadow:0 1px 0 #4d0f0f,0 2px 4px rgba(0,0,0,.3)}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.ghost:active{transform:none}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:10px;box-shadow:0 3px 0 #0d2416,0 4px 8px rgba(0,0,0,.3)}
+.btn.sm:active{transform:translateY(3px);box-shadow:0 1px 0 #0d2416}
 .mini{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 7px;border-radius:6px}
 .mini:hover{color:var(--red);background:#e05c5022}
 .mini.armed{color:#fff;background:var(--red)}
 .chips{gap:8px}
 .chip{position:relative}
 .chip input{position:absolute;opacity:0;width:0}
-.chip span{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;user-select:none}
+.chip span{display:inline-block;padding:8px 14px;border-radius:12px;border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;user-select:none;background:var(--panel2);box-shadow:0 3px 0 rgba(4,10,6,.5);transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
+.chip span:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(4,10,6,.5)}
 .chip span:hover{border-color:#3aa06d;color:var(--text)}
-.chip input:checked+span{background:#12291c;border-color:#5b8cff;color:#eaf1ff}
+.chip input:checked+span{background:#123c26;border-color:#2fd57c;color:#c9f2d9;box-shadow:0 1px 0 #14532d;transform:translateY(2px)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .filters button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
 .filters button.active{border-color:var(--gold);color:var(--gold);background:rgba(255,201,60,.08)}
@@ -127,7 +136,7 @@ input:focus,textarea:focus{border-color:#1d9d5c}
 .gp-track{flex:1;height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .gp-pct{width:46px;text-align:right;color:var(--muted);font-size:12px}
 textarea{width:100%;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.4}
-.hint{font-size:12px;color:var(--muted);margin-top:10px}
+.hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.55;border-left:3px solid #24503a;padding-left:10px}
 .empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;font-size:14px}
 .hidden{display:none!important}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;transition:.3s;background:#1d2740;border:1px solid #3aa06d;color:#eaf1ff;padding:12px 20px;border-radius:12px;font-size:14px;z-index:60;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -165,7 +174,8 @@ table.hgrid{border-collapse:separate;border-spacing:2px;width:max-content}
 .stack-btn.done-chip:active{transform:none;box-shadow:0 5px 0 #0d5c2c}
 .stk-overlay{position:fixed;inset:0;z-index:1000;background:radial-gradient(120% 90% at 50% 0%,#0e1f14,#0b1a11 60%,#081009);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
 .stk-top{display:flex;align-items:center;gap:8px}
-.stk-x{margin-left:auto;background:#181d33;border:1px solid #2a3358;color:#c7cddb;border-radius:12px;padding:8px 14px;font-size:14px;cursor:pointer}
+.stk-x{margin-left:auto;background:#16301f;border:1px solid #2a5c3c;color:#cfe8d6;border-radius:12px;padding:8px 14px;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #0d2416,0 4px 8px rgba(0,0,0,.3)}
+.stk-x:active{transform:translateY(3px);box-shadow:0 1px 0 #0d2416}
 .stk-dots{display:flex;gap:6px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
 .stk-dot{width:9px;height:9px;border-radius:99px;background:#1d3a2a;transition:background .3s,box-shadow .3s}
 .stk-dot.on{background:#2fd57c;box-shadow:0 0 10px rgba(47,213,124,.7)}
@@ -220,12 +230,17 @@ table.hgrid{border-collapse:separate;border-spacing:2px;width:max-content}
 #toast.rare{border-color:#86efac;box-shadow:0 0 20px rgba(192,132,252,.35)}
 #toast.legendary{border-color:var(--gold);box-shadow:0 0 26px rgba(255,201,60,.5);font-weight:700}
 .atrisk{color:#e05c50;font-weight:800}
-.q-row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px}
-.q-ic{font-size:15px}
-.q-txt{flex:1;min-width:0}
-.q-track{flex:0 0 110px;height:8px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.q-fill{display:block;height:100%;background:linear-gradient(90deg,#1d9d5c,#3aa06d);border-radius:999px}
-.q-cnt{width:40px;text-align:right;color:var(--muted);font-size:12px}
+.q-row{display:flex;align-items:center;gap:11px;padding:10px 12px;font-size:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;margin-bottom:7px;box-shadow:0 3px 0 rgba(4,10,6,.5)}
+.q-row:last-child{margin-bottom:0}
+.q-ic{font-size:16px;width:26px;height:26px;border-radius:8px;background:var(--bg);border:1px solid var(--line);box-shadow:0 2px 0 rgba(4,10,6,.5);display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.q-row.done .q-ic{background:#123c26;border-color:#2fd57c;box-shadow:0 2px 0 #14532d,0 0 10px rgba(47,213,124,.35)}
+.q-txt{flex:1;min-width:0;font-weight:600}
+.q-row.done .q-txt{color:var(--green);text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.85}
+.q-track{flex:0 0 110px;height:10px;background:var(--bg);border:1px solid var(--line);border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.q-fill{display:block;height:100%;background:linear-gradient(90deg,#1d9d5c,#2fd57c);border-radius:999px;box-shadow:0 0 8px rgba(47,213,124,.5);transition:width .4s}
+.q-cnt{width:40px;text-align:right;color:var(--muted);font-size:12px;font-family:Menlo,Consolas,monospace}
+.q-xp{flex:none;width:64px;text-align:center;font-size:12px;font-weight:800;color:#221603;background:linear-gradient(135deg,#f5c542,#d97706);border-radius:999px;padding:4px 0;box-shadow:0 2px 0 #8a5a0a}
+.q-row.done .q-xp{background:linear-gradient(135deg,#2fd57c,#1d9d5c);color:#04120a;box-shadow:0 2px 0 #14532d}
 .ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .ach{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;background:var(--panel2)}
 .ach .ic{font-size:24px}
@@ -298,6 +313,93 @@ table.wtable{border-collapse:separate;border-spacing:3px;width:100%}
 .cat-block.inc{border-left:4px solid var(--green)}
 .cat-block h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
 @media(max-width:640px){.xpbar{width:160px}.g-title{font-size:15px}}
+
+/* ═══ v7.6: светлая дашборд-раскладка (референс Coders) ═══ */
+.brand{font-family:inherit;font-size:20px;letter-spacing:-.3px}
+.brand .sub{color:var(--muted)}
+.card h2{color:#b98a1c}
+.card.concept{background:#fff;border-left:3px solid #d4a017;color:#5b6472;box-shadow:0 4px 14px rgba(16,20,32,.06)}
+.card.concept b{color:#15271d}
+.card{margin:0}
+.tab{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+@media(min-width:980px){.tab .card{min-height:210px}}
+.card.wide,.card.dark{grid-column:1/-1}
+/* мягкие тени вместо аркадных */
+.card,.player-card{box-shadow:0 4px 18px rgba(16,20,32,.06);border-radius:20px}
+.btn{background:#fff;border:1px solid var(--line);color:var(--text);border-radius:14px;box-shadow:0 2px 8px rgba(16,20,32,.08);font-weight:700}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(16,20,32,.18)}
+.btn.primary{background:#15271d;color:#fff;border:1px solid #15271d;box-shadow:0 3px 10px rgba(16,20,32,.22)}
+.btn.primary:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(16,20,32,.3)}
+.btn.gold{background:#15271d;color:#ffd23e;border:1px solid #15271d;box-shadow:0 3px 10px rgba(16,20,32,.22)}
+.btn.gold:active{transform:translateY(1px)}
+.btn.danger{background:#fff;border:1px solid #e6b8b5;color:#c0392b;box-shadow:0 2px 8px rgba(16,20,32,.08)}
+.btn.sm{border-radius:12px;box-shadow:0 2px 6px rgba(16,20,32,.08)}
+.tabs button{background:transparent;border-color:transparent;box-shadow:none;color:#5b6472;border-radius:14px}
+.tabs button:hover{color:var(--text)}
+.tabs button.active{background:#15271d;color:#fff;border-color:#15271d;transform:none;box-shadow:0 6px 16px rgba(16,20,32,.25)}
+input,select,textarea{box-shadow:inset 0 1px 3px rgba(16,20,32,.05);background:#f7f9fb}
+input:focus,textarea:focus{border-color:#15271d}
+.chip span{background:#fff;box-shadow:0 2px 6px rgba(16,20,32,.07)}
+.chip input:checked+span{background:#15271d;border-color:#15271d;color:#fff;transform:none;box-shadow:0 3px 10px rgba(16,20,32,.22)}
+.q-row{background:var(--panel2);box-shadow:none;border-radius:14px}
+.q-track{background:#fff;box-shadow:inset 0 1px 3px rgba(16,20,32,.08)}
+.stack-btn{box-shadow:0 3px 10px rgba(16,20,32,.2)}
+.hint{border-left-color:#d4d9e3}
+/* сайдбар слева на широких экранах */
+@media(min-width:980px){
+  body{display:grid;grid-template-columns:230px 1fr;max-width:1280px;margin:0 auto;padding:0 20px;column-gap:20px}
+  header{grid-column:2;max-width:none;padding-top:24px}
+  nav.tabs{grid-column:1;grid-row:1/3;flex-direction:column;align-items:stretch;margin:26px 0 0;padding:0;position:sticky;top:24px;align-self:start;gap:4px}
+  .storage-note{grid-column:2;max-width:none}
+  main{grid-column:2;max-width:none}
+}
+nav.tabs button{text-align:left;display:flex;align-items:center;gap:9px}
+/* ── чёрная акцентная панель (как File Preview в референсе) ── */
+.card.dark{background:#101a14;border-color:#101a14;color:#eef5ee;box-shadow:0 14px 34px rgba(16,26,20,.4)}
+.card.dark h2{color:#e8c34a;border-bottom-color:#24402f}
+.card.dark .q-row{background:rgba(255,255,255,.055);border-color:#24402f;box-shadow:none}
+.card.dark .q-txt{color:#eef1f6}
+.card.dark .q-row.done .q-txt{color:#7ee7a8}
+.card.dark .q-ic{background:#0c140e;border-color:#24402f;box-shadow:none}
+.card.dark .q-row.done .q-ic{background:#123c26;border-color:#2fd57c;box-shadow:0 0 10px rgba(47,213,124,.3)}
+.card.dark .q-track{background:#0c140e;border-color:#24402f;box-shadow:none}
+.card.dark .q-cnt{color:#8aa391}
+.card.dark .q-xp{background:linear-gradient(135deg,#ffd23e,#d97706);color:#221603;box-shadow:0 2px 0 #8a5a0a}
+.card.dark .q-row.done .q-xp{background:linear-gradient(135deg,#2fd57c,#1d9d5c);color:#04120a}
+.card.dark .hint{color:#9db3a4;border-left-color:#24402f}
+.card.dark .stack-btn{background:linear-gradient(135deg,#2fd57c,#1d9d5c);color:#04120a;box-shadow:0 4px 0 #14532d}
+
+/* ═══ v7.6.1: сайдбар-бренд + dense-сетка ═══ */
+.page-title{font-size:30px;font-weight:800;letter-spacing:-.5px;color:var(--text);margin:2px 0 16px;font-family:inherit}
+.sb-brand{display:none;font-weight:900;font-size:19px;letter-spacing:-.3px;color:var(--text);padding:4px 8px 14px;line-height:1.25}
+.sb-brand span{display:block;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px}
+.sb-me{display:none;margin:2px 0 12px;padding:10px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:18px;align-items:center;gap:9px;position:relative}
+.sb-ava{width:46px;height:46px;border-radius:50%;background:#15271d;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.sb-info{min-width:0;flex:1}
+.sb-info b{display:block;font-size:14px;color:var(--text)}
+.sb-info span{font-size:10.5px;color:var(--muted);display:block;margin:1px 0 5px}
+.sb-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.sb-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#d4a017,#ffd23e)}
+.sb-info em{font-style:normal;font-size:9.5px;color:var(--muted);display:block;margin-top:4px}
+.sb-gear{flex:none;width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#fff;color:var(--text);font-size:19px;cursor:pointer;box-shadow:0 3px 0 rgba(16,20,32,.14);-webkit-tap-highlight-color:transparent}
+.sb-gear:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(16,20,32,.14)}
+@media(max-width:979px){.m-only{display:inline-block!important}}
+@media(min-width:980px){.m-only{display:none!important}}
+.tab{grid-auto-flow:dense}
+@media(min-width:980px){
+  .sb-brand{display:block}
+  .sb-me{display:flex}
+  nav.tabs button{font-size:15px;padding:13px 16px;border-radius:16px}
+  header{padding-top:26px}
+  header .brand,header .player-card{visibility:hidden}
+  header{min-height:0;padding-bottom:0}
+  header:after{content:'';display:block;clear:both;height:6px}
+}
+@media(max-width:979px){
+  .sb-brand{display:none}
+  .sb-me{display:none}
+  .page-title{display:none}
+}
 </style>
 </head>
 <body>
@@ -319,22 +421,27 @@ table.wtable{border-collapse:separate;border-spacing:3px;width:100%}
 <div class="storage-note hidden" id="storageNote">⚠️ В этом превью данные не сохраняются между открытиями. Скачай файл и открой его в браузере — там всё будет сохраняться автоматически (плюс резервные копии в разделе ⚙️).</div>
 
 <nav class="tabs">
+  <div class="sb-brand">⚔️ ЖИЗНЬ: ИГРА<span>цели · квесты · статы · деньги</span></div>
+<div class="sb-me">
+    <div class="sb-ava" id="sbAva">🧙</div>
+    <div class="sb-info"><b id="sbName">Игрок</b><span id="sbLvl">Ур. 1 · Новичок</span>
+      <div class="sb-bar"><i id="sbFill"></i></div><em id="sbXpT">0 / 100 XP</em>
+    </div>
+    <button class="sb-gear" onclick="switchTab('settings')">⚙️</button>
+  </div>
+
   <button class="active" data-tab="goals" onclick="switchTab('goals')">🎯 Цели и мечты</button>
   <button data-tab="habits" onclick="switchTab('habits')">🔥 Привычки</button>
   <button data-tab="money" onclick="switchTab('money')">💰 Финансы</button>
   <button data-tab="stats" onclick="switchTab('stats')">📈 Статистика</button>
-  <button data-tab="settings" onclick="switchTab('settings')">⚙️</button>
+  <button class="m-only" data-tab="settings" onclick="switchTab('settings')">⚙️</button>
 </nav>
 
 <main>
+  <div class="page-title" id="pageTitle">Цели и мечты</div>
   <!-- ═══════════ ЦЕЛИ И МЕЧТЫ ═══════════ -->
   <section class="tab" id="tab-goals">
-    <div class="card concept">
-      <b>Схема игры:</b> ✅ <b>Задача</b> — маленькое дело (шаги по +10 XP) → 🎯 <b>Цель</b> — дело на недели-месяцы (шаги по +20 XP) → ✨ <b>Мечта</b> — большая история (шаги по +50 XP).
-      Разбивай цель на шаги, отмечай выполненные — получай XP, качай уровень, а прогресс-бары покажут, насколько ты близко к мечте.
-      Бонус за полное выполнение: <b>+30 / +100 / +300 XP</b>.
-    </div>
-    <div class="card">
+    <div class="card dark wide">
       <h2>📜 Квесты дня</h2>
       <div id="questList"></div>
       <div class="hint">Каждый день — три новых. Завтра будут другие.</div>
@@ -392,7 +499,7 @@ table.wtable{border-collapse:separate;border-spacing:3px;width:100%}
       <h2 id="ritualTitle">🌅 Утренний ритуал</h2>
       <div id="ritualBody"></div>
     </div>
-    <div class="card">
+    <div class="card wide">
       <div class="weeknav">
         <button class="btn sm" onclick="shiftWeek(-1)">‹</button>
         <div class="month-label" id="weekLabel">—</div>
@@ -410,7 +517,7 @@ table.wtable{border-collapse:separate;border-spacing:3px;width:100%}
       </div>
       <h2>🧠 Итоги месяца</h2><div class="hstats" id="habitStats"></div>
     </div>
-    <div class="card">
+    <div class="card wide">
       <h2>📅 Недельные привычки</h2>
       <div class="sugg" id="weekSugg" style="margin-bottom:10px"></div>
       <div class="grid-scroll" id="weeklyGrid"></div>
@@ -420,7 +527,7 @@ table.wtable{border-collapse:separate;border-spacing:3px;width:100%}
       </div>
       <div class="hint">То, что делаешь раз в неделю — как «ЕЖЕНЕДЕЛЬНЫЕ ПРИВЫЧКИ» в таблице из ролика. Столбцы — последние 5 недель.</div>
     </div>
-    <div class="card">
+    <div class="card wide">
       <h2>📖 Дневник — одной строкой</h2>
       <div class="mood" id="moodRow">
         <label><input type="radio" name="mood" value="🔥" checked><span>🔥</span></label>
@@ -478,7 +585,7 @@ table.wtable{border-collapse:separate;border-spacing:3px;width:100%}
       <datalist id="expCatList"></datalist>
       <datalist id="incCatList"></datalist>
     </div>
-    <div class="card">
+    <div class="card wide">
       <h2>🎯 Бюджет vs Факт</h2>
       <div id="budgetList"></div>
       <div class="row" style="margin:12px 0 0">
@@ -533,14 +640,15 @@ table.wtable{border-collapse:separate;border-spacing:3px;width:100%}
       <div class="row"><label class="chip"><input type="checkbox" id="sAuto" onchange="syncAutoToggle(this.checked)"><span>☁️ Автосинк при изменениях</span></label></div>
       <div class="row">
         <button class="btn primary" onclick="syncRun('auto')">🔄 Синхронизировать</button>
-        <button class="btn" onclick="syncRun('pull')">⬇️ Скачать с Диска</button>
-        <button class="btn" onclick="syncRun('push')">⬆️ Залить на Диск</button>
         <button class="btn" onclick="netTest()">📡 Проверить соединение</button>
-        <button class="btn" onclick="manualPull()">🆘 Ручная доливка</button>
         <button class="btn" onclick="location.reload()">⟳ Перезапуск</button>
       </div>
       <div class="hint" id="syncStatus">Статус: не настроено</div>
-      <div class="hint">Один раз получи токен по инструкции из файла <b>SYNC-IPHONE.md</b> (5 минут) — и телефон, и ПК будут работать с одними данными, файл <b>life-rpg-game/state.json</b> появится на твоём Диске. Токен хранится только на устройстве и в экспорт не попадает.</div>
+      <div class="hint">Канал по умолчанию — <b>Яндекс Диск</b>: токен из <b>SYNC-IPHONE.md</b>, файл <b>life-rpg-game/state.json</b>. Автосинк при изменениях и при запуске. Токен хранится только на устройстве.</div>
+      <div style="border-top:1px dashed var(--line);margin:14px 0 10px"></div>
+      <div class="hint" style="margin:0 0 8px;border-left-color:#b8860b"><b>Канал GitHub</b> (авто-синк без Яндекса): 1) создай <b>приватный</b> репозиторий (например <b>life-rpg-saves</b>); 2) токен: аватар → <b>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</b> → галка <b>repo</b> → скопируй <b>ghp_…</b>; 3) впиши ниже ник/репо и токен → 💾. Всё — автосинк идёт через GitHub, каждое сохранение = коммит (история версий бесплатно).</div>
+      <div class="row"><input id="ghRepo" type="text" placeholder="ник/репо, напр. archi/life-rpg-saves" style="flex:1;min-width:200px"><input id="ghToken" type="password" placeholder="ghp_… (Contents: write)" style="flex:1;min-width:200px"></div>
+      <div class="row"><button class="btn" onclick="ghSave()">💾 Сохранить GitHub</button><button class="btn ghost" onclick="ghClear()">Выключить GH</button></div>
     </div>
     <div class="card">
       <details>
@@ -1981,7 +2089,7 @@ function renderQuests(){
   ensureQuestDay();
   el.innerHTML=todayQuests().map(function(q){
     var cur=Math.min(state.questProg[q.k]||0,q.t),done=!!state.questProg.done[q.id];
-    return '<div class="q-row"><span class="q-ic">'+(done?'✅':'⬜')+'</span><span class="q-txt">'+q.txt+'</span><span class="q-track"><span class="q-fill" style="width:'+Math.round(cur/q.t*100)+'%"></span></span><span class="q-cnt">'+cur+'/'+q.t+'</span><span class="q-cnt" style="width:56px;color:'+(done?'var(--green)':'var(--gold)')+'">+'+q.xp+'</span></div>';
+    return '<div class="q-row'+(done?' done':'')+'"><span class="q-ic">'+(done?'✅':'·')+'</span><span class="q-txt">'+q.txt+'</span><span class="q-track"><span class="q-fill" style="width:'+Math.round(cur/q.t*100)+'%"></span></span><span class="q-cnt">'+cur+'/'+q.t+'</span><span class="q-xp">+'+q.xp+' XP</span></div>';
   }).join('');
 }
 var ACHS=[
@@ -2069,9 +2177,11 @@ function syncAutoToggle(v){
 function scheduleSync(){
   var c=syncCfg();
   SYNC.dirty=true;
-  if(!c.token||c.auto===false)return;
+  var gh=c.ghToken&&c.ghRepo;
+  if(gh){}
+  else if(!c.token||c.auto===false)return;
   clearTimeout(SYNC.t);
-  SYNC.t=setTimeout(function(){syncRun('auto');},4000);
+  SYNC.t=setTimeout(function(){syncRun('auto');},gh?45000:4000);
 }
 function startupSync(){
   if(SYNC.started)return;
@@ -2156,8 +2266,109 @@ function ydFetch(url,opts){
   opts.headers=Object.assign({Authorization:'OAuth '+(c.token||'')},opts.headers||{});
   return fetch(url,opts);
 }
+/* ─────────── GitHub-синк (запасной канал, обход Яндекса) ─────────── */
+function b64e(str){
+  var bytes=new TextEncoder().encode(str);
+  var bin='';
+  for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64d(b64){
+  var bin=atob(String(b64||'').replace(/\s+/g,''));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function ghHeaders(c){
+  return {Authorization:'Bearer '+(c.ghToken||''),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+}
+function ghSave(){
+  var c=syncCfg();
+  c.ghRepo=byId('ghRepo').value.trim().replace(/^https:\/\/github\.com\//,'');
+  c.ghToken=byId('ghToken').value.trim();
+  c.ghBranch=null;
+  syncSaveCfg(c);
+  toast(c.ghRepo&&c.ghToken?'GH-канал включён ☁️ (авто-синк теперь через GitHub)':'GH отключён — не хватает полей');
+}
+function ghClear(){
+  var c=syncCfg();
+  c.ghRepo=null;c.ghToken=null;c.ghBranch=null;
+  syncSaveCfg(c);
+  if(byId('ghRepo'))byId('ghRepo').value='';
+  if(byId('ghToken'))byId('ghToken').value='';
+  toast('GH-канал выключен — синк снова через Яндекс');
+}
+async function ghSyncRun(mode){
+  var c=syncCfg();
+  if(SYNC.busy)return;
+  SYNC.busy=true;
+  syncStatus('GH: синхронизация…');
+  try{
+    if(!c.ghBranch){
+      var r0=await fetch('https://api.github.com/repos/'+c.ghRepo,{headers:ghHeaders(c)});
+      if(r0.status===401)throw new Error('GH: токен неверный или истёк');
+      if(r0.status===404)throw new Error('GH: репозиторий не найден — проверь ник/имя репо');
+      if(!r0.ok)throw new Error('GH: HTTP '+r0.status);
+      var j0=await r0.json();
+      c.ghBranch=j0.default_branch||'main';
+      syncSaveCfg(c);
+    }
+    var path=(c.ghPath||'state.json');
+    var api='https://api.github.com/repos/'+c.ghRepo+'/contents/'+path+'?ref='+c.ghBranch;
+    var sha=null;
+    if(mode!=='push'){
+      var r=await fetch(api,{headers:ghHeaders(c)});
+      if(r.status===404){
+        if(mode!=='auto')toast('GH: в репо пока пусто — зальём текущие данные');
+      }else if(r.ok){
+        var j=await r.json();
+        sha=j.sha;
+        if(j.content){
+          var remote=null;
+          try{remote=JSON.parse(b64d(j.content));}catch(e){throw new Error('GH: файл на репо повреждён ('+e.message+')');}
+          if(remote&&remote.player){
+            var snap=function(o){var c2=JSON.parse(JSON.stringify(o||{}));delete c2.updatedAt;return stableStringify(c2);};
+            var before=snap(state);
+            state=mergeStates(state,remote);
+            purgeTombstones(30);
+            if(snap(state)!==before){saveQuiet();renderAll();}
+          }
+        }
+      }else{
+        throw new Error('GH чтение: HTTP '+r.status+(r.status===401?' (токен неверный)':r.status===403?' (проверь право Contents:write у токена)':''));
+      }
+    }
+    if(mode!=='pull'){
+      if(sha===null){
+        var r2=await fetch(api,{headers:ghHeaders(c)});
+        if(r2.ok){var j2=await r2.json();sha=j2.sha;}
+      }
+      var body={message:'🎮 LifeRPG checkpoint '+new Date().toLocaleString('ru-RU'),content:b64e(JSON.stringify(state)),branch:c.ghBranch};
+      if(sha)body.sha=sha;
+      var put=await fetch('https://api.github.com/repos/'+c.ghRepo+'/contents/'+path,{
+        method:'PUT',
+        headers:Object.assign(ghHeaders(c),{'Content-Type':'application/json'}),
+        body:JSON.stringify(body)
+      });
+      if(!put.ok){
+        var t=put.status;
+        throw new Error('GH запись: HTTP '+t+(t===401?' (токен неверный)':t===403?' (нужно право Contents:read+write)':t===409||t===422?' (конфликт: кто-то сохранил раньше — сделай 🔄 и повтори)':''));
+      }
+      SYNC.dirty=false;
+      SYNC.retries=0;
+    }
+    syncStatus('GH: ✅ синхронизировано в '+new Date().toLocaleTimeString('ru-RU')+' ('+c.ghRepo+')');
+    if(mode!=='auto')toast('☁️ Данные на GitHub обновлены');
+  }catch(e){
+    var msg=(e&&e.message)||String(e);
+    syncStatus('⚠️ '+msg);
+    toast('⚠️ '+msg);
+  }
+  SYNC.busy=false;
+}
 async function syncRun(mode){
   var c=syncCfg();
+  if(c.ghToken&&c.ghRepo){return ghSyncRun(mode);}
   if(!c.token){toast('Сначала вставь и сохрани токен ☁️');return;}
   if(SYNC.busy)return;
   SYNC.busy=true;
@@ -2181,7 +2392,7 @@ async function syncRun(mode){
           if(md){
             var alt=href.replace('downloader.disk.yandex.'+md[1],'downloader.disk.yandex.'+(md[1]==='ru'?'net':'ru'));
             try{r2=await fetch(alt);if(r2&&r2.ok)SYNC.dlAlt=1;}
-            catch(e2){throw new Error('скачивание: '+md[0]+' и зеркало оба недоступны ('+dlErr+') — смени сеть (Wi-Fi↔LTE) или DNS на 1.1.1.1');}
+            catch(e2){throw new Error('скачивание: '+md[0]+' и зеркало оба недоступны ('+dlErr+') ');}
           }else throw new Error('скачивание с '+(href.split('/')[2]||'сервера Диска')+': '+dlErr);
         }
         if(!r2.ok)throw new Error('файл: HTTP '+r2.status);
@@ -2230,42 +2441,6 @@ async function syncRun(mode){
     syncStatus('⚠️ '+msg+hint);
     toast('⚠️ Синхронизация не удалась — детали в ⚙️');
   }
-  SYNC.busy=false;
-}
-async function manualPull(){
-  var c=syncCfg();
-  if(!c.token){toast('Сначала токен ☁️');return;}
-  if(SYNC.busy)return;
-  SYNC.busy=true;
-  syncStatus('🆘 ручная доливка: получаю ссылку…');
-  try{
-    var rawPath=c.path||SYNC_PATH;
-    var r=await ydFetch('https://cloud-api.yandex.net/v1/disk/resources/download?path='+encodeURIComponent(rawPath));
-    if(!r.ok)throw new Error('HTTP '+r.status+(r.status===404?' — на Диске пока нет файла':''));
-    var j=await r.json();
-    syncStatus('🆘 файл откроется в Safari — выбери его в окошке ниже');
-    try{window.open(j.href,'_blank');}catch(e){}
-    var inp=document.createElement('input');
-    inp.type='file';inp.accept='.json,application/json';
-    inp.onchange=function(){
-      var f=inp.files&&inp.files[0];
-      if(!f)return;
-      var rd=new FileReader();
-      rd.onload=function(){
-        try{
-          var remote=JSON.parse(rd.result);
-          if(!remote||!remote.player)throw new Error('в файле нет данных игры');
-          state=mergeStates(state,remote);
-          purgeTombstones(30);
-          saveQuiet();renderAll();
-          syncStatus('🆘 файл вручную влит: '+new Date().toLocaleTimeString('ru-RU'));
-          toast('📂 Данные с Диска влиты вручную ✅','rare');
-        }catch(e){toast('⚠️ Не разобрал файл: '+e.message);}
-      };
-      rd.readAsText(f);
-    };
-    inp.click();
-  }catch(e){syncStatus('🆘 '+((e&&e.message)||e));toast('⚠️ Ручная доливка: '+((e&&e.message)||e));}
   SYNC.busy=false;
 }
 async function netTest(){
@@ -2404,6 +2579,14 @@ function renderHeader(){
   byId('playerRank').innerHTML='Ур. '+lv.level+' · '+rankName(lv.level)+(atRisk?' · <span class="atrisk">🔥 под угрозой!</span>':'');
   byId('xpFill').style.width=Math.round(lv.rem/lv.need*100)+'%';
   byId('xpText').textContent='до ур. '+(lv.level+1)+' осталось '+(lv.need-lv.rem)+' XP · всего '+state.player.xp;
+  var sbn=byId('sbName');
+  if(sbn){
+    sbn.textContent=state.player.name;
+    byId('sbLvl').textContent='Ур. '+lv.level+' · '+rankName(lv.level);
+    byId('sbFill').style.width=Math.round(lv.rem/lv.need*100)+'%';
+    byId('sbXpT').textContent='до ур. '+(lv.level+1)+' осталось '+(lv.need-lv.rem)+' XP';
+    byId('sbAva').textContent=petEmoji();
+  }
   var pet=byId('pet');
   if(pet){
     pet.textContent=petEmoji();
@@ -2446,6 +2629,9 @@ function renderSettings(){
   if(st)st.value=c.token||'';
   var sp=byId('sPath');
   if(sp)sp.value=c.path||'';
+  var gr=byId('ghRepo'),gt=byId('ghToken');
+  if(gr)gr.value=c.ghRepo||'';
+  if(gt)gt.value=c.ghToken||'';
   var sa=byId('sAuto');
   if(sa)sa.checked=!!c.token&&c.auto!==false;
   syncStatus(c.token?(c.auto!==false?'автосинк включён':'автосинк выключен'):'токен не задан — см. SYNC-IPHONE.md');
@@ -2573,6 +2759,8 @@ function renderAll(){renderHeader();renderQuests();renderGoals();renderWeeklies(
 function switchTab(name){
   document.querySelectorAll('main section.tab').forEach(function(s){s.classList.toggle('hidden',s.id!=='tab-'+name);});
   document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===name);});
+  var pt=byId('pageTitle');
+  if(pt)pt.textContent=({main:'День',goals:'Цели и мечты',habits:'Привычки',money:'Финансы',stats:'Статистика',settings:'Настройки'})[name]||name;
 }
 function fillCatList(){
   var cu=state.cats||{income:[],expense:[]};
